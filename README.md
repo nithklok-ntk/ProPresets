@@ -1,0 +1,78 @@
+# Pro Presets
+
+<p align="center"><img src="app/src/main/res/drawable-nodpi/pro_presets_logo.jpg" alt="Logo de Pro Presets" width="360"></p>
+
+Pro Presets es una aplicación gratuita, local e informativa para consultar recomendaciones mientras configuras manualmente la cámara nativa de Android. No controla la cámara ni aplica ajustes automáticamente.
+
+## Descargar
+[Pro Presets 1.0.0 — GitHub Release](https://github.com/nithklok-ntk/ProPresets/releases/tag/v1.0.0) · [Descargar APK](https://github.com/nithklok-ntk/ProPresets/releases/download/v1.0.0/ProPresets-v1.0.0.apk)
+
+Android 12 o superior (API 31+), target SDK 36. Paquete com.propresets.camera, versión 1.0.0, código 90.
+
+- APK SHA-256: CB5524997A6F388A46A8F0374C797CC113B036F057A4EEB1B771A4313A7ECE8C
+- Certificado SHA-256: 734E46DBDDE6F068AA6DCED006F214B5962E548270FD2EBB203530E448D2E4C5
+
+Mantén Play Protect activo y verifica el checksum antes de instalar.
+
+## Funciones
+- 348 perfiles e imágenes locales para fotografía, vídeo, time-lapse y cámara lenta.
+- Categorías, subcategorías, búsqueda, filtros, favoritos e historial.
+- Recomendaciones principales y avanzadas, con unidades y alternativas.
+- Perfiles personalizados: crear, editar, duplicar, comparar, importar y exportar.
+- Panel flotante manual y redimensionable para consultar recomendaciones junto a la cámara.
+- Ayuda, instrucciones y créditos incluidos. Funciona offline.
+
+Las recomendaciones son valores iniciales y dependen de la cámara y el dispositivo. La app no captura imágenes ni ofrece cámara propia. El panel flotante requiere el permiso especial de Android si el usuario decide activarlo.
+
+## Capturas
+| Catálogo | Recomendaciones |
+|---|---|
+| <img src="docs/releases/v1.0.0/screenshots/01-catalog.png" alt="Catálogo" width="240"> | <img src="docs/releases/v1.0.0/screenshots/03-characteristics.png" alt="Recomendaciones" width="240"> |
+
+| Búsqueda | Categorías |
+|---|---|
+| <img src="docs/releases/v1.0.0/screenshots/04-search.png" alt="Búsqueda" width="240"> | <img src="docs/releases/v1.0.0/screenshots/06-categories.png" alt="Categorías" width="240"> |
+
+| Panel sobre cámara | Panel ajustado |
+|---|---|
+| <img src="docs/releases/v1.0.0/screenshots/10-floating-camera.png" alt="Panel flotante sobre cámara nativa" width="240"> | <img src="docs/releases/v1.0.0/screenshots/11-floating-resized.png" alt="Panel flotante ajustado" width="240"> |
+
+[Características del perfil en el panel](docs/releases/v1.0.0/screenshots/12-floating-profile.png) · [Inventario de capturas](docs/releases/v1.0.0/screenshots/README.md)
+
+## Compilar
+Requisitos: JDK 17 y Android SDK Platform 36, Build Tools 36.0.0 y Platform Tools.
+
+~~~powershell
+.\gradlew.bat :app:testManualDebugUnitTest
+.\gradlew.bat :app:lintManualRelease :app:assembleManualRelease
+~~~
+
+La compilación release desde código es unsigned; el APK oficial firmado se distribuye mediante GitHub Releases. Consulta [instalación](docs/INSTALL.md), [compilación](docs/BUILDING.md), [pruebas](docs/TESTING.md), [privacidad](docs/PRIVACY.md) y [seguridad](SECURITY.md).
+
+## Arquitectura y evolución futura
+
+Pro Presets es una aplicación independiente de asistencia fotográfica para Android, diseñada para proporcionar recomendaciones de configuración, perfiles fotográficos y herramientas de apoyo durante la captura de fotografías y vídeos.
+
+La versión 1.0.0 funciona completamente en modo manual, sin depender de servicios externos ni de motores de automatización. Las configuraciones recomendadas deben aplicarse manualmente en la cámara del dispositivo.
+
+### Lux Noctis — Photography Engine by Nithklok
+
+Durante el desarrollo de Pro Presets se exploraron mecanismos experimentales de asistencia y automatización fotográfica, anteriormente identificados internamente como la fase F6V.
+
+Esta línea de investigación continuará como un proyecto tecnológico independiente denominado Lux Noctis — Photography Engine by Nithklok.
+
+Lux Noctis tendrá su propia arquitectura, repositorio, documentación, identidad, versionado y ciclo de desarrollo.
+
+Su objetivo será investigar mecanismos seguros y compatibles de asistencia y automatización fotográfica, respetando las capacidades de los dispositivos, los permisos del usuario y las restricciones de Android.
+
+Una futura integración de Lux Noctis con Pro Presets estará condicionada a su viabilidad técnica, estabilidad, seguridad y compatibilidad.
+
+Pro Presets conservará siempre su funcionamiento manual independiente, sin requerir Lux Noctis para ofrecer sus funcionalidades principales.
+
+Lux Noctis no forma parte de Pro Presets 1.0.0. Su desarrollo independiente está planificado y actualmente no existe una fecha comprometida para su publicación o integración.
+## Licencia y créditos
+El código propio usa Apache License 2.0. El logo y cada imagen tienen condiciones independientes. El catálogo contiene 19 recursos AltPhotos según su declaración CC0, 27 recursos Wikimedia Commons con licencias por archivo, 300 ilustraciones SDXL Turbo y dos ilustraciones sintéticas del propietario. Las ilustraciones no afirman que una foto real se haya capturado con los valores sugeridos.
+
+Consulta el [manifiesto de procedencia](docs/manual-catalog-v2/image-provenance-v2.csv), [licencias](docs/ASSET_LICENSES.md), [avisos de terceros](docs/THIRD_PARTY_NOTICES.md), [política de marca](docs/TRADEMARKS.md) y [créditos](CREDITS.md). Apache-2.0 no cubre automáticamente las imágenes ni el logo.
+
+Autor: Johan Nicolas Amaya Acuña, Nithklok (NTK) · nithklok-ntk@outlook.com · “Built with curiosity, shared with purpose”.
