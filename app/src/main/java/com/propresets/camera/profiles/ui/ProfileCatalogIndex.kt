@@ -35,13 +35,23 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.propresets.camera.R
+import java.text.Normalizer
+import java.util.Locale
+
+private val nonSearchableEditorialTags = setOf("general", "specialized", "editorial-expansion", "v1-final")
 
 /** Shared, precomputed catalog metadata used by the main and floating profile browsers. */
 internal data class IndexedCatalogProfile(
     val profile: PhotoProfile,
     val categoryId: String,
     val subcategoryId: String?,
-    val searchText: String,
+    val nameSearchText: String,
+    val nameSearchTokens: Set<String>,
+    val categorySearchText: String,
+    val categorySearchTokens: Set<String>,
+    val subcategorySearchText: String,
+    val subcategorySearchTokens: Set<String>,
+    val tagSearchTokens: Set<String>,
 )
 
 /** Same search control in both catalogs; its query and focus remain owned by each panel. */
@@ -77,27 +87,80 @@ internal fun indexCatalogProfiles(
     profiles: List<PhotoProfile>,
     subcategoryIds: Map<String, String>,
 ): List<IndexedCatalogProfile> = profiles.map { profile ->
-    val searchText = buildString {
-        append(profile.name).append(' ').append(profile.description).append(' ')
-        append(profile.categoryId).append(' ').append(profile.modality.name).append(' ')
-        append(profile.captureType.name).append(' ').append(profile.intent).append(' ')
-        append(profile.subcategoryId.orEmpty()).append(' ')
-        profile.accessories.forEach { accessory ->
-            append(accessory.name).append(' ').append(accessory.brand).append(' ')
-            append(accessory.model).append(' ').append(accessory.typeCode).append(' ')
-            append(accessory.observations).append(' ')
-        }
-        profile.tags.forEach { append(it).append(' ') }
-        profile.recommendedConditions.forEach { append(it).append(' ') }
-    }.lowercase()
+    val subcategory = profile.subcategoryId
+        ?: subcategoryIds[ManualGuideV2Store.sourceProfileId(profile) ?: profile.id]
+    val category = profile.mainCatalogCategory()
+    val categoryLabel = when (category) {
+        CatalogMainCategory.NATURE -> "naturaleza paisajes"
+        CatalogMainCategory.ASTRONOMY -> "astronomia cielo estrellas"
+        CatalogMainCategory.CITY -> "ciudad arquitectura"
+        CatalogMainCategory.PEOPLE -> "personas mascotas"
+        CatalogMainCategory.VEHICLES -> "vehiculos viajes"
+        CatalogMainCategory.MACRO -> "macro detalles"
+        CatalogMainCategory.CREATIVE -> "creatividad efectos"
+        CatalogMainCategory.EVERYDAY -> "cotidiano profesional"
+    }
+    val modalityLabel = when (profile.captureType) {
+        com.propresets.camera.profiles.model.ProfileCaptureType.STILL -> "fotografia foto"
+        com.propresets.camera.profiles.model.ProfileCaptureType.STANDARD_VIDEO,
+        com.propresets.camera.profiles.model.ProfileCaptureType.PROFESSIONAL_VIDEO -> "video"
+        com.propresets.camera.profiles.model.ProfileCaptureType.TIME_LAPSE -> "time lapse lapso temporal"
+        com.propresets.camera.profiles.model.ProfileCaptureType.SLOW_MOTION -> "camara lenta slow motion"
+    }
+    val normalizedName = normalizeCatalogSearch(profile.name)
+    val normalizedCategory = normalizeCatalogSearch("$categoryLabel $modalityLabel")
+    val normalizedSubcategory = normalizeCatalogSearch(subcategory.orEmpty())
     IndexedCatalogProfile(
         profile = profile,
-        categoryId = profile.mainCatalogCategory().id,
-        subcategoryId = profile.subcategoryId
-            ?: subcategoryIds[ManualGuideV2Store.sourceProfileId(profile) ?: profile.id],
-        searchText = searchText,
+        categoryId = category.id,
+        subcategoryId = subcategory,
+        nameSearchText = normalizedName,
+        nameSearchTokens = normalizedName.searchTokens(),
+        // User-facing category and modality names are searchable. Internal IDs,
+        // descriptions and technical recommendation prose are deliberately not.
+        categorySearchText = normalizedCategory,
+        categorySearchTokens = normalizedCategory.searchTokens(),
+        subcategorySearchText = normalizedSubcategory,
+        subcategorySearchTokens = normalizedSubcategory.searchTokens(),
+        tagSearchTokens = profile.tags.asSequence()
+            // These are editorial bookkeeping labels, not useful search terms.
+            .filterNot(nonSearchableEditorialTags::contains)
+            .flatMap { normalizeCatalogSearch(it).split(' ').asSequence() }
+            .filter(String::isNotBlank)
+            .toSet(),
     )
 }
+
+/** Accent-insensitive normalization used for both indexed catalog fields and each query. */
+internal fun normalizeCatalogSearch(value: String): String {
+    val source = if (value.any { it.code > 0x7f }) {
+        Normalizer.normalize(value, Normalizer.Form.NFD)
+    } else value
+    val normalized = source.lowercase(Locale.ROOT)
+    return buildString(normalized.length) {
+        normalized.forEach { character ->
+            when (Character.getType(character)) {
+                Character.NON_SPACING_MARK.toInt(),
+                Character.COMBINING_SPACING_MARK.toInt(),
+                Character.ENCLOSING_MARK.toInt() -> Unit
+                else -> if (character.isLetterOrDigit()) {
+                    append(character)
+                } else if (isNotEmpty() && last() != ' ') {
+                    append(' ')
+                }
+            }
+        }
+        if (isNotEmpty() && last() == ' ') setLength(length - 1)
+    }
+}
+
+private fun String.searchTokens(): Set<String> = split(' ').filter(String::isNotBlank).toSet()
+
+internal data class CatalogSearchScope(val categoryId: String, val subcategoryId: String)
+
+/** Category wheels are navigation context; a non-empty global query searches across them. */
+internal fun catalogSearchScope(query: String, categoryId: String, subcategoryId: String) =
+    if (query.isBlank()) CatalogSearchScope(categoryId, subcategoryId) else CatalogSearchScope("all", "all")
 
 internal fun filterIndexedCatalog(
     indexedProfiles: List<IndexedCatalogProfile>,
@@ -106,16 +169,48 @@ internal fun filterIndexedCatalog(
     subcategoryId: String,
     include: (PhotoProfile) -> Boolean = { true },
 ): List<PhotoProfile> {
-    val needle = query.trim().lowercase()
-    return indexedProfiles.asSequence()
-        .filter { indexed ->
-            (categoryId == "all" || indexed.categoryId == categoryId) &&
-                (subcategoryId == "all" || indexed.subcategoryId == subcategoryId) &&
-                (needle.isBlank() || indexed.searchText.contains(needle)) &&
-                include(indexed.profile)
+    val normalizedQuery = normalizeCatalogSearch(query)
+    val queryTokens = normalizedQuery.split(' ').filter { it.length >= 2 }
+    if (normalizedQuery.isNotBlank() && queryTokens.isEmpty()) return emptyList()
+    return indexedProfiles.mapIndexedNotNull { originalIndex, indexed ->
+        if ((categoryId != "all" && indexed.categoryId != categoryId) ||
+            (subcategoryId != "all" && indexed.subcategoryId != subcategoryId) ||
+            !include(indexed.profile)
+        ) return@mapIndexedNotNull null
+
+        val score = when {
+            queryTokens.isEmpty() -> 0
+            indexed.nameSearchText == normalizedQuery -> 1_000
+            indexed.nameSearchText.startsWith(normalizedQuery) -> 800
+            queryTokens.all { term -> indexed.nameSearchTokens.any { it.startsWith(term) } } -> 700
+            normalizedQuery.length >= 3 && indexed.nameSearchText.contains(normalizedQuery) -> 600
+            categoryMatches(indexed, queryTokens) || subcategoryMatches(indexed, queryTokens) -> 300
+            queryTokens.all { term -> indexed.tagSearchTokens.any { it == term || it.startsWith(term) } } -> 200
+            else -> return@mapIndexedNotNull null
         }
-        .map(IndexedCatalogProfile::profile)
-        .toList()
+        RankedCatalogResult(indexed.profile, score, originalIndex)
+    }.sortedWith(compareByDescending<RankedCatalogResult> { it.score }.thenBy { it.originalIndex })
+        .map(RankedCatalogResult::profile)
+}
+
+private data class RankedCatalogResult(val profile: PhotoProfile, val score: Int, val originalIndex: Int)
+
+private fun categoryMatches(indexed: IndexedCatalogProfile, queryTokens: List<String>): Boolean {
+    // The broad "personas y mascotas" bucket must not make every selfie match
+    // a pet query. Permit the category to help rank profiles with direct pet
+    // evidence in their name or relevant tags (for example "Mascotas" video).
+    if (indexed.categoryId == CatalogMainCategory.PEOPLE.id && "mascotas" in queryTokens) {
+        val hasPetEvidence = indexed.nameSearchTokens.any { it.startsWith("mascota") } ||
+            indexed.tagSearchTokens.any { it.startsWith("mascota") }
+        if (!hasPetEvidence) return false
+    }
+    return queryTokens.all { term -> indexed.categorySearchTokens.any { it == term || it.startsWith(term) } }
+}
+
+private fun subcategoryMatches(indexed: IndexedCatalogProfile, queryTokens: List<String>): Boolean {
+    return indexed.subcategorySearchTokens.isNotEmpty() && queryTokens.all { term ->
+        indexed.subcategorySearchTokens.any { it == term || it.startsWith(term) }
+    }
 }
 
 /** The same favorite filter control is used by the full and floating profile catalogs. */

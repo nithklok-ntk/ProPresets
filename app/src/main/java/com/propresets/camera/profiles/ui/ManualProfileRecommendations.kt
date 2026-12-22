@@ -278,7 +278,7 @@ internal fun ManualProfileQuickSummary(profile: PhotoProfile) {
     if (guide == null) {
         ManualProfileRecommendations(profile, compact = true)
     } else {
-        GuideRows(guide.primary.take(3), compact = true)
+        GuideRows(guide.primary.take(3).map { row -> row.resolveFromProfile(profile) }, compact = true)
     }
 }
 
@@ -297,10 +297,8 @@ internal fun ManualProfileInlineDetails(profile: PhotoProfile, state: CatalogUiS
         .flatMap { it.profileParameterKeys() }
         .toSet()
     val remainingParameters = profile.parameters.filter { it.key !in representedParameterKeys }
-    val displayedPrimaryRows = primaryRows.map { row ->
-        val stored = row.profileParameterKeys().firstNotNullOfOrNull { key -> profile.parameters.firstOrNull { it.key == key } }
-        if (stored != null && !profile.isFactory) row.copy(recommendation = parameterDisplay(stored)) else row
-    }
+    val displayedPrimaryRows = primaryRows.map { it.resolveFromProfile(profile) }
+    val displayedAdvancedRows = advancedRows.map { it.resolveFromProfile(profile) }
     Column(verticalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 8.dp)) {
         Text(
             profile.name,
@@ -319,7 +317,7 @@ internal fun ManualProfileInlineDetails(profile: PhotoProfile, state: CatalogUiS
 
         val advancedCount = advancedRows.size + remainingParameters.size
         InlineGuideDisclosure(state, profile, "advanced", stringResource(R.string.manual_guide_advanced), advancedCount, compact) {
-            if (advancedRows.isNotEmpty()) GuideRows(advancedRows, compact)
+            if (displayedAdvancedRows.isNotEmpty()) GuideRows(displayedAdvancedRows, compact)
             remainingParameters.forEach { InlineParameterRow(it, compact) }
         }
 
@@ -383,6 +381,13 @@ internal fun ManualGuideV2Row.profileParameterKeys(): Set<String> = when (key.lo
     "duration" -> setOf(ProfileParameterKeys.CAPTURE_DURATION)
     "speed" -> setOf(ProfileParameterKeys.TIME_LAPSE_SPEED)
     else -> emptySet()
+}
+
+@Composable
+private fun ManualGuideV2Row.resolveFromProfile(profile: PhotoProfile): ManualGuideV2Row {
+    val keys = parameterReference?.let(::setOf) ?: if (!profile.isFactory) profileParameterKeys() else emptySet()
+    val stored = keys.firstNotNullOfOrNull { key -> profile.parameters.firstOrNull { it.key == key } }
+    return if (stored == null) this else copy(recommendation = parameterDisplay(stored))
 }
 
 @Composable

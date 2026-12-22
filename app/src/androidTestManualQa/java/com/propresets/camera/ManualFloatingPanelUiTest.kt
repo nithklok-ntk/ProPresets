@@ -1,5 +1,6 @@
 package com.propresets.camera
 
+import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Point
 import android.graphics.Rect
@@ -21,6 +22,7 @@ import com.propresets.camera.profiles.data.RoomProfileRepository
 import com.propresets.camera.profiles.data.local.ProfileDatabase
 import com.propresets.camera.profiles.model.duplicateAsCustom
 import java.io.File
+import java.util.regex.Pattern
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -44,8 +46,7 @@ class ManualFloatingPanelUiTest {
         try {
             launchMainActivity(instrumentation)
             openProfileCatalog(device, packageName, context)
-            scrollMainToText(device, packageName, context.getString(R.string.camera_open))
-            clickTextAncestor(device, context.getString(R.string.camera_open))
+            clickCameraOpenAction(device, packageName, context)
             assertTrue("Native camera did not open", waitForCamera(device, 12_000))
             val bubble = device.wait(Until.findObject(By.pkg(packageName).desc(context.getString(R.string.overlay_open_panel))), 5_000)
                 ?: throw AssertionError("Floating panel button was not visible")
@@ -634,20 +635,14 @@ class ManualFloatingPanelUiTest {
         try {
             launchMainActivity(instrumentation)
             openProfileCatalog(device, packageName, context)
-            val search = device.wait(Until.findObject(By.pkg(packageName).text(context.getString(R.string.library_search_short))), 8_000)
-                ?: throw AssertionError("Profile search was not accessible")
-            assertTrue("Profile search had no clickable field", search.clickClickableAncestor())
-            val input = device.findObject(By.clazz("android.widget.EditText")) ?: throw AssertionError("Profile search input missing")
-            input.setText("Luna llena")
-            device.pressBack()
-            val artworkDescription = context.getString(R.string.profile_artwork_description, "Luna llena")
-            val artwork = device.wait(Until.findObject(By.pkg(packageName).desc(artworkDescription)), 8_000)
-                ?: throw AssertionError("Luna llena card was not visible")
-            assertTrue("Luna llena card was not clickable", artwork.clickClickableAncestor())
-            scrollMainToText(device, packageName, "5500 K")
-            assertTrue("Selected profile guidance was not shown inline", waitForText(device, packageName, "5500 K", 8_000))
-            scrollMainToText(device, packageName, context.getString(R.string.camera_open))
-            clickTextAncestor(device, context.getString(R.string.camera_open))
+            clickCameraOpenAction(device, packageName, context)
+
+            assertTrue("Optional overlay introduction did not appear", waitForText(device, packageName, context.getString(R.string.overlay_optional_permission_title), 3_000))
+            assertTrue("Enable option was missing", waitForText(device, packageName, context.getString(R.string.overlay_optional_permission_enable), 2_000))
+            assertTrue("Continue without option was missing", waitForText(device, packageName, context.getString(R.string.overlay_optional_permission_continue_without), 2_000))
+            assertTrue("Cancel option was missing", waitForText(device, packageName, context.getString(R.string.overlay_optional_permission_cancel), 2_000))
+            assertEquals("The camera must not open before the user chooses", packageName, device.currentPackageName)
+            clickTextAncestor(device, context.getString(R.string.overlay_optional_permission_enable))
 
             assertNotNull(
                 "Opening the panel must delegate permission to Android settings",
@@ -658,6 +653,102 @@ class ManualFloatingPanelUiTest {
             instrumentation.removeMonitor(monitor)
             if (device.currentPackageName != packageName) device.pressBack()
         }
+    }
+
+    @Test
+    fun grantingOverlayPermissionInAndroidSettingsResumesCameraAndPanel() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        val device = UiDevice.getInstance(instrumentation)
+        val packageName = context.packageName
+        assertEquals("com.propresets.camera.qa", packageName)
+        assumeTrue("This path is only relevant while overlay access is denied", !Settings.canDrawOverlays(context))
+
+        val settingsMonitor = instrumentation.addMonitor(
+            IntentFilter(Settings.ACTION_MANAGE_OVERLAY_PERMISSION),
+            null,
+            false,
+        )
+        try {
+            launchMainActivity(instrumentation)
+            assertTrue(
+                "The camera action did not become available after launching Pro Presets",
+                waitForText(device, packageName, context.getString(R.string.camera_open), 10_000),
+            )
+            clickCameraOpenAction(device, packageName, context)
+            assertTrue("Optional overlay introduction did not appear", waitForText(device, packageName, context.getString(R.string.overlay_optional_permission_title), 3_000))
+            clickTextAncestor(device, context.getString(R.string.overlay_optional_permission_enable))
+            assertNotNull(
+                "The app did not open Android's overlay permission settings",
+                instrumentation.waitForMonitorWithTimeout(settingsMonitor, 8_000),
+            )
+
+            val grantDeadline = SystemClock.elapsedRealtime() + 90_000
+            while (!Settings.canDrawOverlays(context) && SystemClock.elapsedRealtime() < grantDeadline) {
+                SystemClock.sleep(250)
+            }
+            assertTrue("The manually granted overlay permission was not observed", Settings.canDrawOverlays(context))
+            val returnDeadline = SystemClock.elapsedRealtime() + 60_000
+            while (
+                device.currentPackageName != packageName &&
+                device.currentPackageName !in detectableCameraPackages() &&
+                SystemClock.elapsedRealtime() < returnDeadline
+            ) {
+                SystemClock.sleep(250)
+            }
+            assertTrue(
+                "After granting access, return from Android settings to Pro Presets to resume the pending camera action",
+                device.currentPackageName == packageName || device.currentPackageName in detectableCameraPackages(),
+            )
+            assertTrue("Returning from Android settings did not launch the native camera", waitForCamera(device, 12_000))
+            assertTrue("Returning from Android settings did not attach the floating window", waitForQaOverlayWindow(device, packageName, 8_000))
+            assertNotNull(
+                "The minimized floating panel was not available after permission grant",
+                device.wait(Until.findObject(By.pkg(packageName).desc(context.getString(R.string.overlay_open_panel))), 5_000),
+            )
+        } finally {
+            instrumentation.removeMonitor(settingsMonitor)
+            if (device.currentPackageName != packageName) device.pressBack()
+        }
+    }
+
+    @Test
+    fun cancelingOptionalOverlayPromptKeepsTheAppOpen() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        val device = UiDevice.getInstance(instrumentation)
+        val packageName = context.packageName
+        assumeTrue("This path is only relevant while overlay access is denied", !Settings.canDrawOverlays(context))
+
+        launchMainActivity(instrumentation)
+        openProfileCatalog(device, packageName, context)
+        clickCameraOpenAction(device, packageName, context)
+        assertTrue("Optional overlay introduction did not appear", waitForText(device, packageName, context.getString(R.string.overlay_optional_permission_title), 3_000))
+        clickTextAncestor(device, context.getString(R.string.overlay_optional_permission_cancel))
+        device.waitForIdle()
+        assertEquals("Cancel must leave Pro Presets in the foreground", packageName, device.currentPackageName)
+        assertTrue("Cancel must not grant overlay access", !Settings.canDrawOverlays(context))
+        assertTrue("Cancel must not create the floating window", waitForNoQaOverlayWindow(device, packageName, 1_000))
+    }
+
+    @Test
+    fun continuingWithoutOverlayOpensCameraWithoutCreatingFloatingWindow() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        val device = UiDevice.getInstance(instrumentation)
+        val packageName = context.packageName
+        assumeTrue("This path is only relevant while overlay access is denied", !Settings.canDrawOverlays(context))
+
+        launchMainActivity(instrumentation)
+        openProfileCatalog(device, packageName, context)
+        clickCameraOpenAction(device, packageName, context)
+        assertTrue("Optional overlay introduction did not appear", waitForText(device, packageName, context.getString(R.string.overlay_optional_permission_title), 3_000))
+        clickTextAncestor(device, context.getString(R.string.overlay_optional_permission_continue_without))
+        assertTrue("Continuing without the panel should still launch the native camera", waitForCamera(device, 12_000))
+        assertTrue("The no-panel choice must not grant overlay access", !Settings.canDrawOverlays(context))
+        assertTrue("The no-panel choice must not create the floating window", waitForNoQaOverlayWindow(device, packageName, 2_000))
+        device.pressBack()
+        assertTrue("Returning from the camera should restore Pro Presets", waitForPackage(device, packageName, 5_000))
     }
 
     @Test
@@ -1556,9 +1647,11 @@ private fun waitForText(device: UiDevice, packageName: String, text: String, tim
 private fun clickDescription(device: UiDevice, packageName: String, description: String) {
     val descriptionSelector = By.pkg(packageName).desc(description)
     val textSelector = By.pkg(packageName).text(description)
+    val caseInsensitiveText = By.pkg(packageName).text(Pattern.compile("^${Pattern.quote(description)}$", Pattern.CASE_INSENSITIVE))
     repeat(4) {
         val target = device.wait(Until.findObject(descriptionSelector), 700)
             ?: device.wait(Until.findObject(textSelector), 700)
+            ?: device.wait(Until.findObject(caseInsensitiveText), 700)
             ?: throw AssertionError("Accessible navigation target was missing: $description")
         try {
             if (target.isClickable && runCatching { target.click(); true }.getOrDefault(false)) return
@@ -1604,6 +1697,16 @@ private fun clickFromTextHierarchyBounds(device: UiDevice, hierarchyFile: File, 
 }
 
 private fun openProfileCatalog(device: UiDevice, packageName: String, context: android.content.Context) {
+    // A prior camera/overlay case may leave the native camera in front even when
+    // the test requested the QA Activity. Return through Back before querying its
+    // navigation tree; overlay nodes are not Activity navigation controls.
+    if (device.currentPackageName != packageName) {
+        device.pressBack()
+        if (!waitForPackage(device, packageName, 2_000)) {
+            launchMainActivity(InstrumentationRegistry.getInstrumentation())
+            device.wait(Until.hasObject(By.pkg(packageName)), 5_000)
+        }
+    }
     resetManualCatalogUiState(context)
     val searchText = context.getString(R.string.library_search_short)
     val searchInputSelector = By.pkg(packageName).clazz("android.widget.EditText")
@@ -1618,6 +1721,9 @@ private fun openProfileCatalog(device: UiDevice, packageName: String, context: a
     // A previous test may leave a query, which replaces the empty-field placeholder.
     if (clearQueryAndConfirmCatalog()) return
     if (waitForText(device, packageName, searchText, 500)) return
+    // A visible category heading is enough to prove the library is open. The
+    // search control can be outside the composed viewport on compact screens.
+    if (waitForText(device, packageName, context.getString(R.string.catalog_category_title), 1_000)) return
     // Profile detail has precedence over the selected bottom tab. Leave the detail first;
     // tapping "Profiles" while a detail is open only changes the tab highlight.
     val backLabel = context.getString(R.string.action_back)
@@ -1635,9 +1741,22 @@ private fun openProfileCatalog(device: UiDevice, packageName: String, context: a
     clickDescription(device, packageName, context.getString(R.string.nav_profiles))
     if (clearQueryAndConfirmCatalog()) return
     if (waitForText(device, packageName, searchText, 10_000)) return
+    // The compact layout may place the search field outside the currently
+    // composed viewport. A visible category header proves the catalog is ready.
+    if (waitForText(device, packageName, context.getString(R.string.catalog_category_title), 2_000)) return
     runCatching { device.executeShellCommand("screencap -p /data/local/tmp/pro-presets-catalog-preflight-failure.png") }
     runCatching { device.executeShellCommand("uiautomator dump /data/local/tmp/pro-presets-catalog-preflight-failure.xml") }
     throw AssertionError("Profile catalog did not render; foreground=${device.currentPackageName}")
+}
+
+private fun clickCameraOpenAction(device: UiDevice, packageName: String, context: android.content.Context) {
+    val cameraOpenText = context.getString(R.string.camera_open)
+    val visible = device.wait(Until.findObject(By.pkg(packageName).text(cameraOpenText)), 1_000)
+        ?: device.wait(Until.findObject(By.pkg(packageName).descContains(cameraOpenText)), 500)
+    if (visible == null || visible.visibleBounds.height() <= 0) {
+        scrollMainToText(device, packageName, cameraOpenText)
+    }
+    clickTextAncestor(device, cameraOpenText)
 }
 
 /** Isolates transient navigation between AndroidTest cases without touching persisted user data. */
@@ -1927,9 +2046,10 @@ private fun visibleWheelSummary(device: UiDevice, packageName: String, title: St
 
 
 private fun waitForCamera(device: UiDevice, timeoutMs: Long): Boolean {
+    val cameraPackages = detectableCameraPackages()
     val deadline = SystemClock.elapsedRealtime() + timeoutMs
     do {
-        if (device.currentPackageName == "com.android.camera") return true
+        if (device.currentPackageName in cameraPackages) return true
         SystemClock.sleep(150)
     } while (SystemClock.elapsedRealtime() < deadline)
     return false
@@ -1945,14 +2065,25 @@ private fun waitForPackage(device: UiDevice, packageName: String, timeoutMs: Lon
 }
 
 private fun waitForQaOverlayWindow(device: UiDevice, packageName: String, timeoutMs: Long): Boolean {
+    val cameraPackages = detectableCameraPackages()
     val deadline = SystemClock.elapsedRealtime() + timeoutMs
     do {
         val windows = device.executeShellCommand("dumpsys window windows")
         if (windows.contains("$packageName/com.propresets.camera.MainActivity") &&
-            device.currentPackageName == "com.android.camera") return true
+            device.currentPackageName in cameraPackages) return true
         SystemClock.sleep(250)
     } while (SystemClock.elapsedRealtime() < deadline)
     return false
+}
+
+@Suppress("DEPRECATION")
+private fun detectableCameraPackages(): Set<String> {
+    val context = InstrumentationRegistry.getInstrumentation().targetContext
+    return NativeCameraLaunchPlan.routes().flatMap { route ->
+        val intent = Intent(route.action).apply { route.category?.let(::addCategory) }
+        context.packageManager.queryIntentActivities(intent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
+            .mapNotNull { it.activityInfo?.packageName }
+    }.toSet()
 }
 
 private fun waitForNoQaOverlayWindow(device: UiDevice, packageName: String, timeoutMs: Long): Boolean {

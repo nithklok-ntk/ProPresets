@@ -261,6 +261,11 @@ internal fun V21ModeSelector(options: List<V21ModeOption>, modifier: Modifier = 
                         Brush.linearGradient(listOf(Color(0xFFE5F5FF), Color(0xFF91C8E9), Color(0xFF429BD0), Color(0xFF9CE4FF))),
                     ) else Modifier)
                     .clickable(onClick = option.onSelect)
+                    .semantics {
+                        contentDescription = option.label
+                        role = Role.Button
+                        selected = option.selected
+                    }
                     .padding(horizontal = 2.dp),
                 contentAlignment = Alignment.Center,
             ) {

@@ -5,11 +5,13 @@
 Pro Presets is a free, local, informational Android app for viewing recommendations while manually configuring the native camera. It does not control the camera or apply settings automatically.
 
 ## Download
-[Pro Presets 1.0.0 — GitHub Release](https://github.com/nithklok-ntk/ProPresets/releases/tag/v1.0.0) · [Download APK](https://github.com/nithklok-ntk/ProPresets/releases/download/v1.0.0/ProPresets-v1.0.0.apk)
+[Pro Presets 1.0.1 — GitHub Release](https://github.com/nithklok-ntk/ProPresets/releases/tag/v1.0.1) · [Download APK](https://github.com/nithklok-ntk/ProPresets/releases/download/v1.0.1/ProPresets-v1.0.1.apk)
 
-Android 12 or later (API 31+), target SDK 36. Package com.propresets.camera, version 1.0.0, code 90.
+[Release notes in English](docs/releases/v1.0.1/RELEASE-NOTES.en.md) · [Notas de lanzamiento en español](docs/releases/v1.0.1/RELEASE-NOTES.es.md)
 
-- APK SHA-256: CB5524997A6F388A46A8F0374C797CC113B036F057A4EEB1B771A4313A7ECE8C
+Android 12 or later (API 31+), target SDK 36. Package `com.propresets.camera`, version 1.0.1, code 91.
+
+- APK SHA-256: D9AE86AFF7EFAF649194321DBFA92261BB98026D91C2F61499ECEEF6221CF4BE
 - Signing certificate SHA-256: 734E46DBDDE6F068AA6DCED006F214B5962E548270FD2EBB203530E448D2E4C5
 
 Keep Play Protect enabled and verify the checksum before installation.
@@ -23,6 +25,8 @@ Keep Play Protect enabled and verify the checksum before installation.
 - Built-in help, instructions, and credits. Works offline.
 
 Recommendations are starting points and depend on the camera and device. The app does not capture images or provide its own camera. The floating panel requires Android's special overlay permission only if the user chooses to enable it.
+
+Native camera launch depends on Android and the device manufacturer. It was physically validated on Redmi Note 11 and Samsung Galaxy A16; universal compatibility is not claimed.
 
 ## Screenshots
 | Catalog | Recommendations |
@@ -53,13 +57,13 @@ A release build from source is unsigned; the official signed APK is distributed 
 
 Pro Presets is an independent photography assistant for Android, designed to provide camera configuration recommendations, photography presets, and practical tools for capturing photographs and videos.
 
-Version 1.0.0 operates entirely in manual mode, without relying on external services or automation engines. Recommended settings must be applied manually using the device's camera.
+Version 1.0.1 operates entirely in manual mode, without relying on external services or automation engines. Recommended settings must be applied manually using the device's camera.
 
-### Lux Noctis — Photography Engine by Nithklok
+### Lux Noctis — Photography Engine
 
 During the development of Pro Presets, experimental photography assistance and automation mechanisms were explored under an internal development phase previously identified as F6V.
 
-This research will continue as an independent technology project named Lux Noctis — Photography Engine by Nithklok.
+This research will continue as an independent technology project named Lux Noctis — Photography Engine.
 
 Lux Noctis will have its own architecture, repository, documentation, identity, versioning, and development lifecycle.
 
@@ -69,7 +73,9 @@ Future integration of Lux Noctis with Pro Presets will depend on technical feasi
 
 Pro Presets will always retain its independent manual functionality without requiring Lux Noctis to provide its core features.
 
-Lux Noctis is not included in Pro Presets 1.0.0. Its independent development is planned, and no publication or integration date has been committed.
+Lux Noctis — Photography Engine is not included in Pro Presets 1.0.1. Its independent development is planned, and no publication or integration date has been committed.
+
+The public source retains some internal compatibility/diagnostic classes inherited from the public 1.0.0 source. The manual variant declares no AccessibilityService and does not automatically apply camera settings; profile details do show informational compatibility/adaptation state, which can remain unknown when Android has no evidence. See the [static review of inherited components](docs/MAINT-V1.0.1-COMPONENT-REVIEW.md).
 ## License and credits
 The project's own code is under Apache License 2.0. The logo and each image have separate terms. The catalog has 19 AltPhotos assets under its CC0 statement, 27 Wikimedia Commons assets with per-file terms, 300 SDXL Turbo illustrations, and two synthetic illustrations supplied by the owner. Illustrations do not claim that a real photo was captured using the recommended settings.
 

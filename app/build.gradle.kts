@@ -19,12 +19,28 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose") version "2.4.21"
 }
 
+abstract class GenerateCameraCatalogAsset : org.gradle.api.DefaultTask() {
+    @get:org.gradle.api.tasks.InputFile
+    abstract val sourceFile: org.gradle.api.file.RegularFileProperty
+
+    @get:org.gradle.api.tasks.OutputDirectory
+    abstract val outputDirectory: org.gradle.api.file.DirectoryProperty
+
+    @org.gradle.api.tasks.TaskAction
+    fun generate() {
+        val destination = outputDirectory.file("camera-packages.json").get().asFile
+        destination.parentFile.mkdirs()
+        sourceFile.get().asFile.copyTo(destination, overwrite = true)
+    }
+}
+
 val roomVersion = "2.8.5"
 val composeBomVersion = "2026.04.01"
 
 android {
     namespace = "com.propresets.camera"
     compileSdk = 36
+    testBuildType = "qa"
 
     flavorDimensions += "edition"
     productFlavors {
@@ -50,8 +66,8 @@ android {
     defaultConfig {
         minSdk = 31
         targetSdk = 36
-        versionCode = 90
-        versionName = "1.0.0"
+        versionCode = 91
+        versionName = "1.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -59,6 +75,46 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+}
+
+val cameraPackageCatalogFile = rootProject.layout.projectDirectory.file("docs/maint-v1.0.1/reference/CAMERA_PACKAGES.json")
+val cameraManifestFile = rootProject.layout.projectDirectory.file("app/src/main/AndroidManifest.xml")
+val validateCameraPackageCatalog = tasks.register("validateCameraPackageCatalog") {
+    inputs.file(cameraPackageCatalogFile)
+    inputs.file(cameraManifestFile)
+    doLast {
+        @Suppress("UNCHECKED_CAST")
+        val entries = groovy.json.JsonSlurper().parse(cameraPackageCatalogFile.asFile) as List<Map<String, Any?>>
+        val ids = entries.map { it["id"] as? String ?: error("Camera package catalog entry has no stable id") }
+        check(ids.size == ids.distinct().size) { "Camera package catalog IDs must be unique" }
+        val packagesByManufacturer = entries.map { entry ->
+            val id = entry["id"] as String
+            id to (entry["paquetes"] as? List<String> ?: emptyList())
+        }
+        check(packagesByManufacturer.all { (_, packages) -> packages.size == packages.distinct().size }) {
+            "Camera package catalog contains duplicate candidates within a manufacturer"
+        }
+        val packages = packagesByManufacturer.flatMap { it.second }.distinct()
+        val manifest = cameraManifestFile.asFile.readText()
+        val declaredPackages = Regex("""<package android:name="([^"]+)"\s*/>""")
+            .findAll(manifest).map { it.groupValues[1] }.toList()
+        check(declaredPackages.size == declaredPackages.distinct().size) { "Manifest contains duplicate camera package visibility declarations" }
+        check(packages.toSet() == declaredPackages.toSet()) {
+            "Manifest camera package queries differ from CAMERA_PACKAGES.json; missing=${packages.toSet() - declaredPackages.toSet()} extra=${declaredPackages.toSet() - packages.toSet()}"
+        }
+        check("android.permission.QUERY_ALL_PACKAGES" !in manifest) { "QUERY_ALL_PACKAGES is forbidden" }
+        check("android.media.action.STILL_IMAGE_CAMERA" in manifest && "android.intent.category.APP_CAMERA" in manifest) {
+            "Manifest must expose only the standard camera intent queries used by runtime detection"
+        }
+    }
+}
+val syncCameraPackageCatalog = tasks.register<GenerateCameraCatalogAsset>("syncCameraPackageCatalog") {
+    dependsOn(validateCameraPackageCatalog)
+    sourceFile.set(cameraPackageCatalogFile)
+    outputDirectory.set(layout.buildDirectory.dir("generated/cameraPackageCatalogAssets"))
+}
+androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+    variant.sources.assets?.addGeneratedSourceDirectory(syncCameraPackageCatalog) { it.outputDirectory }
 }
 
 room {
@@ -83,7 +139,7 @@ dependencies {
 }
 
 configurations.configureEach {
-    if (name == "debugAndroidTestRuntimeClasspath") {
+    if (name == "debugAndroidTestRuntimeClasspath" || name == "qaAndroidTestRuntimeClasspath") {
         resolutionStrategy.force(
             "org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.1",
             "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.8.1",

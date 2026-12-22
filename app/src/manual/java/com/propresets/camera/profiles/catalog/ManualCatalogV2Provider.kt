@@ -25,6 +25,13 @@ internal object ManualCatalogV2Provider {
     }
 
     private fun decodeCatalog(root: JSONObject): ManualCatalogV2Data {
+        val schemaVersion = root.optInt("schemaVersion", 2)
+        require(schemaVersion in 2..3) { "Unsupported manual catalog schema version: $schemaVersion" }
+        if (schemaVersion >= 3) {
+            require(root.optInt("photographicKnowledgeContractVersion") == 1) {
+                "Unsupported photographic knowledge contract version."
+            }
+        }
         val rows = root.getJSONArray("profiles")
         require(root.getInt("profileCount") == rows.length() && rows.length() > 0) {
             "Manual catalog V2 profile count must match its profile rows."
@@ -38,7 +45,20 @@ internal object ManualCatalogV2Provider {
             val id = row.getString("id")
             val guide = decodeGuide(row.getJSONObject("manualGuideV2"))
             require(guide.informationalOnly && guide.primary.isNotEmpty()) { "Manual guide is not advisory or is empty: $id" }
-            profiles += decodeProfile(row, index)
+            val profile = decodeProfile(row, index)
+            if (schemaVersion >= 3) {
+                val parameterKeys = profile.parameters.map(ProfileParameter::key).toSet()
+                val references = (guide.primary + guide.advanced + guide.manufacturerOptions)
+                    .mapNotNull(ManualGuideV2Row::parameterReference)
+                require(references.all(parameterKeys::contains)) {
+                    "Manual guide references an absent structured parameter: $id"
+                }
+                val knowledge = row.getJSONObject("photographicKnowledge")
+                require(knowledge.optInt("contractVersion") == 1 && knowledge.getJSONArray("rules").length() > 0) {
+                    "Invalid photographic knowledge block: $id"
+                }
+            }
+            profiles += profile
             row.optString("subcategoryId").takeIf(String::isNotBlank)?.let { subcategoryIds[id] = it }
             if (row.optJSONObject("image")?.optBoolean("illustrative", false) == true) illustrativeImageIds += id
             require(guides.put(id, guide) == null) { "Duplicate manual profile ID: $id" }
@@ -69,7 +89,7 @@ internal object ManualCatalogV2Provider {
                 List(array.length()) { array.getJSONObject(it).let(::decodeParameter) }
             },
             isFactory = true,
-            factoryVersion = 2,
+            factoryVersion = 3,
             derivedFromFactoryId = null,
             isFavorite = false,
             sortOrder = sortOrder,
@@ -118,6 +138,7 @@ internal object ManualCatalogV2Provider {
                 recommendation = row.getString("recommendation"),
                 condition = row.optString("condition"),
                 fallback = row.optString("fallback"),
+                parameterReference = row.optString("parameterReference").takeIf(String::isNotBlank),
             )
         }
     }

@@ -161,8 +161,8 @@ class ManualProfileRecommendationsUiTest {
         while (SystemClock.elapsedRealtime() < initialReadDeadline && (!isoVisible || !kelvinVisible)) {
             instrumentation.waitForIdleSync()
             detailText = activeTextSnapshot(instrumentation)
-            isoVisible = "ISO" in detailText && "100" in detailText
-            kelvinVisible = "5500 K" in detailText
+            isoVisible = isoVisible || ("ISO" in detailText && "100" in detailText)
+            kelvinVisible = kelvinVisible || ("5500 K" in detailText)
             if (!isoVisible || !kelvinVisible) SystemClock.sleep(120)
         }
         val recommendedUseLabel = context.getString(R.string.profile_recommended_use)
@@ -178,12 +178,14 @@ class ManualProfileRecommendationsUiTest {
             kelvinVisible = "5500 K" in detailText
             if (!recommendationsVisible || !isoVisible || !kelvinVisible) {
                 // Small increments avoid jumping past a single recommendation row at Redmi's
-                // 1.25 font scale while still using the same real detail list.
+                // 1.25 font scale. Use the left content gutter so the horizontal profile
+                // coverflow cannot consume the vertical swipe as a card gesture.
+                val verticalScrollX = (device.displayWidth * 0.055f).toInt()
                 device.swipe(
-                    device.displayWidth / 2,
+                    verticalScrollX,
                     (device.displayHeight * 0.78f).toInt(),
-                    device.displayWidth / 2,
-                    (device.displayHeight * 0.58f).toInt(),
+                    verticalScrollX,
+                    (device.displayHeight * 0.42f).toInt(),
                     10,
                 )
                 scrollAttempts++
@@ -198,8 +200,28 @@ class ManualProfileRecommendationsUiTest {
         detailText = activeTextSnapshot(instrumentation)
         recommendationsVisible = recommendationsVisible || "Luna llena" in detailText
         recommendedUseVisible = recommendedUseVisible || (recommendedUseLabel in detailText && moonIntent in detailText)
-        isoVisible = "ISO" in detailText && "100" in detailText
-        kelvinVisible = "5500 K" in detailText
+        isoVisible = isoVisible || ("ISO" in detailText && "100" in detailText)
+        kelvinVisible = kelvinVisible || ("5500 K" in detailText)
+        // A restored catalog can retain a prior scroll offset. If the bounded downward search
+        // starts below ISO, move the actual content back toward its beginning before deciding
+        // the recommendation is missing; keep the same strict visible-value assertion.
+        for (attempt in 0 until 12) {
+            if (isoVisible && recommendedUseVisible) break
+            val verticalScrollX = (device.displayWidth * 0.055f).toInt()
+            device.swipe(
+                verticalScrollX,
+                (device.displayHeight * 0.32f).toInt(),
+                verticalScrollX,
+                (device.displayHeight * 0.74f).toInt(),
+                12,
+            )
+            device.waitForIdle()
+            SystemClock.sleep(250)
+            detailText = activeTextSnapshot(instrumentation)
+            recommendedUseVisible = recommendedUseVisible || (recommendedUseLabel in detailText && moonIntent in detailText)
+            isoVisible = isoVisible || ("ISO" in detailText && "100" in detailText)
+            kelvinVisible = kelvinVisible || ("5500 K" in detailText)
+        }
         device.takeScreenshot(File(context.cacheDir, "manual-profile-detail-progress.png"))
         assertTrue("The visible detail heading was not exposed through the active accessibility tree", recommendationsVisible)
         assertTrue(

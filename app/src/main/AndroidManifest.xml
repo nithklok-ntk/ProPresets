@@ -2,9 +2,30 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <queries>
+        <!-- Exact OEM camera candidates from the maintenance inventory; no QUERY_ALL_PACKAGES. -->
         <package android:name="com.android.camera" />
+        <package android:name="com.sec.android.app.camera" />
+        <package android:name="com.hihonor.camera" />
+        <package android:name="com.android.camera2" />
+        <package android:name="com.google.android.GoogleCamera" />
+        <package android:name="com.motorola.camera3" />
+        <package android:name="com.motorola.camera5" />
+        <package android:name="com.motorola.odm.camera3" />
+        <package android:name="com.myos.camera" />
+        <package android:name="com.mediatek.camera" />
+        <package android:name="com.oplus.camera" />
+        <package android:name="com.oppo.camera" />
+        <package android:name="com.oneplus.camera" />
+        <package android:name="com.nothing.camera" />
+        <package android:name="com.transsion.camera" />
+        <package android:name="com.tcl.camera" />
+        <package android:name="com.hmdglobal.app.camera" />
         <intent>
             <action android:name="android.media.action.STILL_IMAGE_CAMERA" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_CAMERA" />
         </intent>
     </queries>
 

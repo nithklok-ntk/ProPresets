@@ -1,4 +1,7 @@
 {
+  "schemaVersion": 1,
+  "catalogSchemaVersion": 3,
+  "photographicKnowledgeContractVersion": 1,
   "informationalOnly": true,
   "parameters": {
     "camera": "Cámara",
@@ -52,5 +55,37 @@
     "duration": "Duración de captura",
     "speed": "Velocidad aproximada",
     "interval_margin": "Margen de intervalo"
-  }
+  },
+  "parameterDefinitions": {
+    "exposure.iso": {"kind": "numeric", "unit": "1", "states": ["MANUAL", "AUTO"], "capabilityPath": "camera.controls.manualIso"},
+    "exposure.shutter_speed": {"kind": "numeric_or_range", "unit": "s", "states": ["MANUAL"], "capabilityPath": "camera.controls.manualShutter"},
+    "color.white_balance": {"kind": "numeric_or_range", "unit": "K", "states": ["MANUAL", "AUTO"], "capabilityPath": "camera.controls.manualWhiteBalance"},
+    "exposure.compensation": {"kind": "numeric_or_range", "unit": "EV", "states": ["MANUAL", "AUTO"], "capabilityPath": "camera.controls.exposureCompensation"},
+    "focus.mode": {"kind": "choice", "unit": null, "states": ["MANUAL", "AUTO"], "capabilityPath": "camera.controls.focusMode"},
+    "focus.distance": {"kind": "numeric_or_range", "unit": "diopter", "states": ["MANUAL", "AUTO"], "capabilityPath": "camera.controls.manualFocusDistance"},
+    "optics.lens": {"kind": "choice", "unit": null, "states": ["MANUAL", "UNKNOWN"], "capabilityPath": "camera.lenses.selectable"},
+    "capture.format": {"kind": "choice", "unit": null, "states": ["MANUAL", "UNSUPPORTED", "UNKNOWN"], "capabilityPath": "camera.formats.capture"},
+    "capture.resolution": {"kind": "choice", "unit": null, "states": ["MANUAL", "UNSUPPORTED", "UNKNOWN"], "capabilityPath": "camera.controls.resolution"},
+    "video.aspect_ratio": {"kind": "choice", "unit": null, "states": ["MANUAL", "UNSUPPORTED", "UNKNOWN"], "capabilityPath": "camera.controls.aspectRatio"},
+    "video.capture_fps": {"kind": "numeric_or_range", "unit": "fps", "states": ["MANUAL", "UNKNOWN"], "capabilityPath": "camera.controls.captureFrameRate"},
+    "video.playback_fps": {"kind": "numeric_or_range", "unit": "fps", "states": ["MANUAL", "UNKNOWN"], "capabilityPath": "camera.controls.playbackFrameRate"},
+    "video.codec": {"kind": "choice", "unit": null, "states": ["MANUAL", "UNKNOWN"], "capabilityPath": "camera.video.codec"},
+    "video.bitrate": {"kind": "numeric_or_range_or_auto", "unit": "bit/s", "states": ["MANUAL", "AUTO", "UNKNOWN"], "capabilityPath": "camera.video.bitrate"},
+    "video.hdr": {"kind": "choice_or_toggle_or_auto", "unit": null, "states": ["MANUAL", "AUTO", "UNKNOWN"], "capabilityPath": "camera.video.hdr"},
+    "time_lapse.interval": {"kind": "numeric_or_range", "unit": "s", "states": ["MANUAL", "UNKNOWN"], "capabilityPath": "camera.timeLapse.interval"},
+    "time_lapse.duration": {"kind": "numeric_or_range", "unit": "s", "states": ["MANUAL", "UNKNOWN"], "capabilityPath": "camera.timeLapse.duration"},
+    "time_lapse.speed": {"kind": "numeric_or_range", "unit": "×", "states": ["MANUAL", "UNKNOWN"], "capabilityPath": "camera.timeLapse.speed"}
+  },
+  "unitSemantics": {
+    "1": "dimensionless numeric quantity (ISO index, not a physical unit)",
+    "s": "seconds",
+    "K": "kelvin",
+    "EV": "exposure value/stops for compensation",
+    "fps": "frames per second; capture and playback are separate parameter keys",
+    "bit/s": "bits per second",
+    "diopter": "inverse metres for focus distance, only if a device exposes that scale",
+    "×": "dimensionless time-lapse speed multiplier; do not derive a duration without a verified OEM mapping"
+  },
+  "capabilityPathsAreReferencesOnly": true,
+  "cameraCapabilityDetectionImplemented": false
 }

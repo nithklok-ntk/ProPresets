@@ -68,6 +68,11 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.ui.layout.ContentScale
 import androidx.core.content.edit
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import com.propresets.camera.FloatingPanelAction
+import com.propresets.camera.FloatingPanelMode
+import com.propresets.camera.FloatingPanelTransitions
 import com.propresets.camera.R
 import com.propresets.camera.profiles.ProfileRepository
 import com.propresets.camera.profiles.CameraLaunchContext
@@ -150,7 +155,13 @@ fun FloatingProfilePanel(
         modeProfiles.filter { it.matchesCameraFacingFilter(facingFilter) }
     }
     val subcategoryIds by ManualGuideV2Store.subcategoryIds.collectAsState()
-    val indexedCatalog = remember(profiles, subcategoryIds) { indexCatalogProfiles(profiles, subcategoryIds) }
+    val indexedCatalog by produceState(
+        initialValue = emptyList(),
+        key1 = profiles,
+        key2 = subcategoryIds,
+    ) {
+        value = withContext(Dispatchers.Default) { indexCatalogProfiles(profiles, subcategoryIds) }
+    }
     val categories = remember(modeFacingProfiles) { catalogMainCategoriesFor(modeFacingProfiles) }
     LaunchedEffect(categories, profiles.isNotEmpty()) {
         if (profiles.isEmpty()) return@LaunchedEffect
@@ -170,9 +181,10 @@ fun FloatingProfilePanel(
         if (profiles.isEmpty() || subcategoryIds.isEmpty()) return@LaunchedEffect
         if (subcategory != "all" && subcategory !in subcategories) subcategory = "all"
     }
-    val needle = remember(query) { query.trim().lowercase() }
-    val matching = remember(indexedCatalog, mode, category, subcategory, scopeFilter, favoritesOnly, facingFilter, lensFilter, needle) {
-        filterIndexedCatalog(indexedCatalog, needle, category, subcategory) { profile ->
+    val needle = remember(query) { query.trim() }
+    val searchScope = catalogSearchScope(needle, category, subcategory)
+    val matching = remember(indexedCatalog, mode, searchScope, scopeFilter, favoritesOnly, facingFilter, lensFilter, needle) {
+        filterIndexedCatalog(indexedCatalog, needle, searchScope.categoryId, searchScope.subcategoryId) { profile ->
             profile.matches(mode) &&
                 (scopeFilter != "custom" || !profile.isFactory) &&
                 profile.matchesCameraFacingFilter(facingFilter) &&
@@ -180,8 +192,8 @@ fun FloatingProfilePanel(
                 (!favoritesOnly || profile.isFavorite)
         }
     }
-    val visible = remember(matching, alphabetical) {
-        if (alphabetical) matching.sortedBy { it.name.lowercase() } else matching
+    val visible = remember(matching, alphabetical, query) {
+        if (alphabetical && query.isBlank()) matching.sortedBy { it.name.lowercase() } else matching
     }
     val visibleIds = remember(visible) { visible.map(PhotoProfile::id) }
     LaunchedEffect(visibleIds) {
@@ -586,6 +598,7 @@ internal fun UnifiedFloatingCatalog(
     onReturnToFull: () -> Unit,
     onClose: () -> Unit,
     onOpenCamera: () -> Unit,
+    cameraLaunchNotice: Boolean = false,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -594,7 +607,8 @@ internal fun UnifiedFloatingCatalog(
     val recentIds = remember(context) {
         preferences.getString(RECENT_PROFILES_KEY, "").orEmpty().split('|').filter(String::isNotBlank).distinct()
     }
-    var collapsed by rememberSaveable { mutableStateOf(initiallyCollapsed) }
+    var panelMode by rememberSaveable { mutableStateOf(if (initiallyCollapsed) FloatingPanelMode.MINIMIZED else FloatingPanelMode.EXPANDED) }
+    val collapsed = panelMode == FloatingPanelMode.MINIMIZED
     var settingsExpanded by rememberSaveable { mutableStateOf(false) }
     var locked by rememberSaveable { mutableStateOf(initiallyLocked) }
     var widthScale by rememberSaveable { mutableFloatStateOf(initialWidthScale) }
@@ -612,7 +626,7 @@ internal fun UnifiedFloatingCatalog(
 
     if (collapsed) {
         Surface(
-            onClick = { collapsed = false; onWindowCollapsedChange(false) },
+            onClick = { panelMode = FloatingPanelTransitions.apply(panelMode, FloatingPanelAction.TAP_MINIMIZED); onWindowCollapsedChange(false) },
             modifier = Modifier.sizeIn(minWidth = 64.dp, minHeight = 52.dp).pointerInput(locked) {
                 detectDragGestures { change, drag ->
                     if (!locked) { change.consume(); onMove(drag.x, drag.y) }
@@ -656,12 +670,26 @@ internal fun UnifiedFloatingCatalog(
                     )
                     Spacer(Modifier.weight(1f))
                     IconButton(onClick = { settingsExpanded = !settingsExpanded }) { Text("⚙") }
-                    IconButton(onClick = { collapsed = true; onWindowCollapsedChange(true) }) { Text("−") }
+                    IconButton(onClick = { panelMode = FloatingPanelTransitions.apply(panelMode, FloatingPanelAction.MINIMIZE); onWindowCollapsedChange(true) }) { Text("−") }
                     Box(Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).pointerInput(locked) {
                         detectDragGestures { change, drag -> if (!locked) { change.consume(); onMove(drag.x, drag.y) } }
                     }, contentAlignment = Alignment.Center) { Text("⠿", color = MaterialTheme.colorScheme.primary) }
-                    IconButton(onClick = onReturnToFull) { Text("↗") }
-                    IconButton(onClick = onClose) { Text("×") }
+                    IconButton(onClick = { panelMode = FloatingPanelTransitions.apply(panelMode, FloatingPanelAction.OPEN_APP); onReturnToFull() }) { Text("↗") }
+                    IconButton(onClick = { panelMode = FloatingPanelTransitions.apply(panelMode, FloatingPanelAction.CLOSE); onClose() }) { Text("×") }
+                }
+                if (cameraLaunchNotice) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
+                        shape = RoundedCornerShape(8.dp),
+                        color = Color(0xFF26394A),
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.camera_open_manual_with_overlay),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
                 }
                 if (settingsExpanded) {
                     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {

@@ -82,6 +82,8 @@ import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import com.propresets.camera.OverlayPermissionDialogState
+import com.propresets.camera.NativeCameraAppChoice
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
@@ -258,6 +260,13 @@ private data class ParameterDraft(
     val toggle: Boolean = false,
 )
 
+private data class OverlayPermissionPromptSpec(
+    val title: Int,
+    val message: Int,
+    val primaryLabel: Int,
+    val primaryAction: () -> Unit,
+)
+
 @Composable
 fun ProPresetsApp(
     repository: ProfileRepository,
@@ -276,7 +285,16 @@ fun ProPresetsApp(
     xiaomiFamily: Boolean,
     camera2Report: String,
     camera2Loading: Boolean,
+    overlayPermissionDialog: OverlayPermissionDialogState,
+    cameraAppChoices: List<NativeCameraAppChoice>,
+    onSelectCameraApp: (NativeCameraAppChoice) -> Unit,
+    onCancelCameraAppSelection: () -> Unit,
     onOpenCamera: () -> Unit,
+    onEnableFloatingPanel: () -> Unit,
+    onOpenGeneralSettings: () -> Unit,
+    onContinueWithoutFloatingPanel: () -> Unit,
+    onRetryOverlayPanel: () -> Unit,
+    onCancelOverlayPermission: () -> Unit,
     onResetFloatingPosition: () -> Unit,
     onOpenAccessibilitySettings: () -> Unit,
     onToggleManualMode: () -> Unit,
@@ -856,6 +874,81 @@ fun ProPresetsApp(
                 }
             }
         }
+        if (overlayPermissionDialog != OverlayPermissionDialogState.HIDDEN) {
+            val prompt = when (overlayPermissionDialog) {
+                OverlayPermissionDialogState.INTRO -> OverlayPermissionPromptSpec(
+                    R.string.overlay_optional_permission_title,
+                    R.string.overlay_optional_permission_message,
+                    R.string.overlay_optional_permission_enable,
+                    onEnableFloatingPanel,
+                )
+                OverlayPermissionDialogState.NOT_GRANTED -> OverlayPermissionPromptSpec(
+                    R.string.overlay_optional_permission_not_granted_title,
+                    R.string.overlay_optional_permission_not_granted_message,
+                    R.string.overlay_optional_permission_try_again,
+                    onEnableFloatingPanel,
+                )
+                OverlayPermissionDialogState.SETTINGS_UNAVAILABLE -> OverlayPermissionPromptSpec(
+                    R.string.overlay_optional_permission_settings_unavailable_title,
+                    R.string.overlay_optional_permission_settings_unavailable_message,
+                    R.string.overlay_optional_permission_open_android_settings,
+                    onOpenGeneralSettings,
+                )
+                OverlayPermissionDialogState.ATTACH_FAILED -> OverlayPermissionPromptSpec(
+                    R.string.overlay_optional_permission_attach_failed_title,
+                    R.string.overlay_optional_permission_attach_failed_message,
+                    R.string.overlay_optional_permission_retry_panel,
+                    onRetryOverlayPanel,
+                )
+                OverlayPermissionDialogState.HIDDEN -> error("Hidden dialog is not rendered")
+            }
+            AlertDialog(
+                onDismissRequest = onCancelOverlayPermission,
+                shape = RoundedCornerShape(20.dp),
+                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.97f),
+                titleContentColor = MaterialTheme.colorScheme.onSurface,
+                textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                title = { Text(stringResource(prompt.title)) },
+                text = { Text(stringResource(prompt.message)) },
+                confirmButton = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = onCancelOverlayPermission) {
+                            Text(stringResource(R.string.overlay_optional_permission_cancel))
+                        }
+                        TextButton(onClick = prompt.primaryAction) { Text(stringResource(prompt.primaryLabel)) }
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = onContinueWithoutFloatingPanel) {
+                        Text(stringResource(R.string.overlay_optional_permission_continue_without))
+                    }
+                },
+            )
+        }
+        if (cameraAppChoices.isNotEmpty()) {
+            AlertDialog(
+                onDismissRequest = onCancelCameraAppSelection,
+                shape = RoundedCornerShape(20.dp),
+                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.97f),
+                title = { Text(stringResource(R.string.camera_picker_title)) },
+                text = {
+                    Column(
+                        modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(stringResource(R.string.camera_picker_message))
+                        cameraAppChoices.forEach { choice ->
+                            TextButton(onClick = { onSelectCameraApp(choice) }, modifier = Modifier.fillMaxWidth()) {
+                                Text(choice.label, modifier = Modifier.fillMaxWidth())
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = onCancelCameraAppSelection) { Text(stringResource(R.string.overlay_optional_permission_cancel)) }
+                },
+            )
+        }
         }
         }
     }
@@ -1154,16 +1247,23 @@ internal fun ProfileLibraryScreen(
     LaunchedEffect(subcategoryOptions) {
         if (selectedSubcategory != "all" && selectedSubcategory !in subcategoryOptions) catalogUiState.subcategoryId = "all"
     }
-    val indexedCatalog = remember(profiles, subcategoryIds) { indexCatalogProfiles(profiles, subcategoryIds) }
-    val needle = remember(query) { query.trim().lowercase() }
+    val indexedCatalog by produceState(
+        initialValue = emptyList(),
+        key1 = profiles,
+        key2 = subcategoryIds,
+    ) {
+        value = withContext(Dispatchers.Default) { indexCatalogProfiles(profiles, subcategoryIds) }
+    }
+    val needle = remember(query) { query.trim() }
+    val searchScope = catalogSearchScope(needle, mainCategoryFilter, selectedSubcategory)
     val filtered = remember(
         indexedCatalog, catalogMode, selectedFacing, mainCategoryFilter, selectedSubcategory,
         lensFilter, scopeFilter, favoritesOnly, needle, nameSort, subcategoryIds,
     ) { filterIndexedCatalog(
         indexedProfiles = indexedCatalog,
         query = needle,
-        categoryId = mainCategoryFilter,
-        subcategoryId = selectedSubcategory,
+        categoryId = searchScope.categoryId,
+        subcategoryId = searchScope.subcategoryId,
     ) { profile ->
         val matchesMode = profile.matchesCatalogMode(catalogMode)
         val matchesFacing = selectedFacing == null || ProfileCameraFacing.ANY in profile.compatibleCameraFacings ||
@@ -1176,6 +1276,7 @@ internal fun ProfileLibraryScreen(
         matchesMode && matchesFacing && matchesLens && matchesScope && (!favoritesOnly || profile.isFavorite)
     }.let { matching ->
         when {
+            query.isNotBlank() -> matching
             nameSort -> matching.sortedBy { profile -> profile.name.lowercase() }
             else -> matching
         }
@@ -1184,6 +1285,10 @@ internal fun ProfileLibraryScreen(
     val filteredIds = filtered.map(PhotoProfile::id)
     val selectedCatalogProfileId = catalogUiState.selectedProfileId
     LaunchedEffect(filteredIds) {
+        // The search index is prepared off the UI thread. Keep the existing
+        // selection while that background result is pending instead of briefly
+        // clearing it and resetting the user's selected profile.
+        if (indexedCatalog.isEmpty() && profiles.isNotEmpty()) return@LaunchedEffect
         if (selectedCatalogProfileId !in filteredIds) catalogUiState.selectedProfileId = filtered.firstOrNull()?.id
     }
     val selectedCatalogProfile = filtered.firstOrNull { it.id == selectedCatalogProfileId } ?: filtered.firstOrNull()

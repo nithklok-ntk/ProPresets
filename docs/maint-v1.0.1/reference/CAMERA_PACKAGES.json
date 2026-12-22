@@ -1,0 +1,311 @@
+[
+  {
+    "fabricante": "Xiaomi / Redmi",
+    "paquetes": [
+      "com.android.camera"
+    ],
+    "evidencia": "Redmi 2201117TL API33",
+    "nivel": "ADB local",
+    "activity_observada": ".AssistantCamera → .Camera",
+    "fuente": "Conversación: ADB",
+    "apertura_desde_app": "No verificada",
+    "uso": "Solo candidatos; resolver en ejecución",
+    "id": "xiaomi-redmi",
+    "aliases": [
+      "xiaomi",
+      "redmi"
+    ]
+  },
+  {
+    "fabricante": "POCO",
+    "paquetes": [
+      "com.android.camera"
+    ],
+    "evidencia": "Familia Xiaomi; candidato",
+    "nivel": "Inferencia",
+    "activity_observada": null,
+    "fuente": "",
+    "apertura_desde_app": "No verificada",
+    "uso": "Solo candidatos; resolver en ejecución",
+    "id": "poco",
+    "aliases": [
+      "poco"
+    ]
+  },
+  {
+    "fabricante": "Samsung",
+    "paquetes": [
+      "com.sec.android.app.camera"
+    ],
+    "evidencia": "SM-A166M API36",
+    "nivel": "ADB local",
+    "activity_observada": ".executor.AssistantActionActivity → .Camera",
+    "fuente": "Conversación: ADB",
+    "apertura_desde_app": "No verificada",
+    "uso": "Solo candidatos; resolver en ejecución",
+    "id": "samsung",
+    "aliases": [
+      "samsung"
+    ]
+  },
+  {
+    "fabricante": "Honor",
+    "paquetes": [
+      "com.hihonor.camera"
+    ],
+    "evidencia": "HEY-W09 / LLY-LX3",
+    "nivel": "Inventario externo",
+    "activity_observada": null,
+    "fuente": "https://bayton.org/android/android-system-app-database/",
+    "apertura_desde_app": "No verificada",
+    "uso": "Solo candidatos; resolver en ejecución",
+    "id": "honor",
+    "aliases": [
+      "honor"
+    ]
+  },
+  {
+    "fabricante": "Huawei",
+    "paquetes": [
+      "com.android.camera2"
+    ],
+    "evidencia": "HRY-LX1T",
+    "nivel": "Inventario externo",
+    "activity_observada": null,
+    "fuente": "https://bayton.org/android/android-system-app-database/",
+    "apertura_desde_app": "No verificada",
+    "uso": "Solo candidatos; resolver en ejecución",
+    "id": "huawei",
+    "aliases": [
+      "huawei"
+    ]
+  },
+  {
+    "fabricante": "Google Pixel",
+    "paquetes": [
+      "com.google.android.GoogleCamera"
+    ],
+    "evidencia": "Pixel 6 Pro / 8 / 9a",
+    "nivel": "Inventario externo",
+    "activity_observada": null,
+    "fuente": "https://bayton.org/android/android-system-app-database/",
+    "apertura_desde_app": "No verificada",
+    "uso": "Solo candidatos; resolver en ejecución",
+    "id": "google-pixel",
+    "aliases": [
+      "google",
+      "pixel"
+    ]
+  },
+  {
+    "fabricante": "Motorola",
+    "paquetes": [
+      "com.motorola.camera3",
+      "com.motorola.camera5",
+      "com.myos.camera",
+      "com.motorola.odm.camera3",
+      "com.android.camera2"
+    ],
+    "evidencia": "edge 50 fusion / g15 / g14 / g06",
+    "nivel": "Inventario externo",
+    "activity_observada": null,
+    "fuente": "https://bayton.org/android/android-system-app-database/",
+    "apertura_desde_app": "No verificada",
+    "uso": "Solo candidatos; resolver en ejecución",
+    "id": "motorola",
+    "aliases": [
+      "motorola"
+    ]
+  },
+  {
+    "fabricante": "OPPO",
+    "paquetes": [
+      "com.oplus.camera"
+    ],
+    "evidencia": "PFFM20",
+    "nivel": "Inventario externo",
+    "activity_observada": null,
+    "fuente": "https://bayton.org/android/android-system-app-database/",
+    "apertura_desde_app": "No verificada",
+    "uso": "Solo candidatos; resolver en ejecución",
+    "id": "oppo",
+    "aliases": [
+      "oppo"
+    ]
+  },
+  {
+    "fabricante": "Realme",
+    "paquetes": [
+      "com.oppo.camera",
+      "com.android.camera2"
+    ],
+    "evidencia": "RMX2001 / RMX3627",
+    "nivel": "Inventario externo",
+    "activity_observada": null,
+    "fuente": "https://bayton.org/android/android-system-app-database/",
+    "apertura_desde_app": "No verificada",
+    "uso": "Solo candidatos; resolver en ejecución",
+    "id": "realme",
+    "aliases": [
+      "realme"
+    ]
+  },
+  {
+    "fabricante": "OnePlus",
+    "paquetes": [
+      "com.oplus.camera",
+      "com.oneplus.camera",
+      "com.android.camera2"
+    ],
+    "evidencia": "CPH2591 / KB2005 / OnePlus8Pro",
+    "nivel": "Inventario externo",
+    "activity_observada": null,
+    "fuente": "https://bayton.org/android/android-system-app-database/",
+    "apertura_desde_app": "No verificada",
+    "uso": "Solo candidatos; resolver en ejecución",
+    "id": "oneplus",
+    "aliases": [
+      "oneplus"
+    ]
+  },
+  {
+    "fabricante": "Vivo",
+    "paquetes": [
+      "com.android.camera"
+    ],
+    "evidencia": "V2550",
+    "nivel": "Inventario externo",
+    "activity_observada": null,
+    "fuente": "https://bayton.org/android/android-system-app-database/",
+    "apertura_desde_app": "No verificada",
+    "uso": "Solo candidatos; resolver en ejecución",
+    "id": "vivo",
+    "aliases": [
+      "vivo"
+    ]
+  },
+  {
+    "fabricante": "Nothing",
+    "paquetes": [
+      "com.nothing.camera"
+    ],
+    "evidencia": "A015 / A063",
+    "nivel": "Inventario externo",
+    "activity_observada": null,
+    "fuente": "https://bayton.org/android/android-system-app-database/",
+    "apertura_desde_app": "No verificada",
+    "uso": "Solo candidatos; resolver en ejecución",
+    "id": "nothing",
+    "aliases": [
+      "nothing"
+    ]
+  },
+  {
+    "fabricante": "Sony",
+    "paquetes": [
+      "com.mediatek.camera"
+    ],
+    "evidencia": "Inventario atribuye Sony; modelo exacto no aislado",
+    "nivel": "Inventario externo débil",
+    "activity_observada": null,
+    "fuente": "https://bayton.org/android/android-system-app-database/",
+    "apertura_desde_app": "No verificada",
+    "uso": "Solo candidatos; resolver en ejecución",
+    "id": "sony",
+    "aliases": [
+      "sony"
+    ]
+  },
+  {
+    "fabricante": "ASUS",
+    "paquetes": [],
+    "evidencia": "Sin evidencia de teléfono",
+    "nivel": "Pendiente",
+    "activity_observada": null,
+    "fuente": "",
+    "apertura_desde_app": "No verificada",
+    "uso": "Solo candidatos; resolver en ejecución",
+    "id": "asus",
+    "aliases": [
+      "asus"
+    ]
+  },
+  {
+    "fabricante": "Tecno",
+    "paquetes": [],
+    "evidencia": "Sin evidencia específica",
+    "nivel": "Pendiente",
+    "activity_observada": null,
+    "fuente": "",
+    "apertura_desde_app": "No verificada",
+    "uso": "Solo candidatos; resolver en ejecución",
+    "id": "tecno",
+    "aliases": [
+      "tecno"
+    ]
+  },
+  {
+    "fabricante": "Infinix",
+    "paquetes": [
+      "com.transsion.camera"
+    ],
+    "evidencia": "X6871 / X6525B",
+    "nivel": "Inventario externo",
+    "activity_observada": null,
+    "fuente": "https://bayton.org/android/android-system-app-database/",
+    "apertura_desde_app": "No verificada",
+    "uso": "Solo candidatos; resolver en ejecución",
+    "id": "infinix",
+    "aliases": [
+      "infinix"
+    ]
+  },
+  {
+    "fabricante": "ZTE / Nubia",
+    "paquetes": [],
+    "evidencia": "Sin evidencia específica",
+    "nivel": "Pendiente",
+    "activity_observada": null,
+    "fuente": "",
+    "apertura_desde_app": "No verificada",
+    "uso": "Solo candidatos; resolver en ejecución",
+    "id": "zte-nubia",
+    "aliases": [
+      "zte",
+      "nubia"
+    ]
+  },
+  {
+    "fabricante": "TCL",
+    "paquetes": [
+      "com.tcl.camera"
+    ],
+    "evidencia": "9466X / T951K",
+    "nivel": "Inventario externo",
+    "activity_observada": null,
+    "fuente": "https://bayton.org/android/android-system-app-database/",
+    "apertura_desde_app": "No verificada",
+    "uso": "Solo candidatos; resolver en ejecución",
+    "id": "tcl",
+    "aliases": [
+      "tcl"
+    ]
+  },
+  {
+    "fabricante": "HMD / Nokia",
+    "paquetes": [
+      "com.hmdglobal.app.camera"
+    ],
+    "evidencia": "Nokia G22 / 8.3 5G",
+    "nivel": "Inventario externo",
+    "activity_observada": null,
+    "fuente": "https://bayton.org/android/android-system-app-database/",
+    "apertura_desde_app": "No verificada",
+    "uso": "Solo candidatos; resolver en ejecución",
+    "id": "hmd-nokia",
+    "aliases": [
+      "hmd",
+      "nokia"
+    ]
+  }
+]

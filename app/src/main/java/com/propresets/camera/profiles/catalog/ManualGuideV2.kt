@@ -11,6 +11,8 @@ data class ManualGuideV2Row(
     val recommendation: String,
     val condition: String,
     val fallback: String,
+    /** Stable pointer into the structured profile parameters when a direct value exists. */
+    val parameterReference: String? = null,
 )
 
 data class ManualGuideV2(

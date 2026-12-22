@@ -25,7 +25,6 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.edit
-import androidx.core.net.toUri
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableFloatStateOf
@@ -52,24 +51,17 @@ class MainActivity : ComponentActivity() {
     private var overlayLayoutParams: WindowManager.LayoutParams? = null
     private var overlayLifecycleOwner: OverlayLifecycleOwner? = null
     private var overlayPermissionPending = false
-    private var cameraWasLaunchedForOverlay = false
+    private var overlayCameraLaunchScheduled = false
+    private val overlayPermissionDialogState = mutableStateOf(OverlayPermissionDialogState.HIDDEN)
+    private val cameraAppChoices = mutableStateOf<List<NativeCameraAppChoice>>(emptyList())
+    private val cameraLaunchNoticeVisible = mutableStateOf(false)
     private val overlayDragLocked = mutableStateOf(false)
     private val overlayWidthScale = mutableFloatStateOf(1f)
     private val overlayHeightScale = mutableFloatStateOf(1f)
     private val overlayOpacity = mutableFloatStateOf(1f)
     private var overlayBaseWidthPx = 0
     private val overlayPermissionLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        if (!overlayPermissionPending) return@registerForActivityResult
-        overlayPermissionPending = false
-        getSharedPreferences(OVERLAY_PREFERENCES, MODE_PRIVATE).edit {
-            putBoolean(OVERLAY_PERMISSION_DECIDED, true)
-        }
-        if (Settings.canDrawOverlays(this)) {
-            showOverlayAndOpenCamera()
-        } else {
-            Toast.makeText(this, R.string.overlay_permission_denied, Toast.LENGTH_LONG).show()
-            launchNativeCamera()
-        }
+        finishOverlayPermissionRequest()
     }
     private val camera2Executor: ExecutorService = Executors.newSingleThreadExecutor()
     private val camera2Report = mutableStateOf("")
@@ -123,7 +115,16 @@ class MainActivity : ComponentActivity() {
                     xiaomiFamily = xiaomiFamily,
                     camera2Report = camera2Report.value,
                     camera2Loading = camera2Loading.value,
+                    overlayPermissionDialog = overlayPermissionDialogState.value,
+                    cameraAppChoices = cameraAppChoices.value,
+                    onSelectCameraApp = ::launchSelectedCameraApp,
+                    onCancelCameraAppSelection = { cameraAppChoices.value = emptyList() },
                     onOpenCamera = { openCamera() },
+                    onEnableFloatingPanel = { launchOverlayPermissionSettings() },
+                    onOpenGeneralSettings = { launchOverlayPermissionSettings(generalSettingsOnly = true) },
+                    onContinueWithoutFloatingPanel = ::continueWithoutFloatingPanel,
+                    onRetryOverlayPanel = ::retryOverlayPanel,
+                    onCancelOverlayPermission = { overlayPermissionDialogState.value = OverlayPermissionDialogState.HIDDEN },
                     onResetFloatingPosition = ::resetFloatingPosition,
                     onOpenAccessibilitySettings = ::openAccessibilitySettings,
                     onToggleManualMode = { AccessibilityServiceRuntime.setManualMode(this@MainActivity, !manualMode.value) },
@@ -172,36 +173,65 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (cameraWasLaunchedForOverlay) {
-            cameraWasLaunchedForOverlay = false
+        finishOverlayPermissionRequest()
+        if (overlayView != null && !Settings.canDrawOverlays(this)) {
             removeFloatingOverlay()
+            Toast.makeText(this, R.string.overlay_permission_denied, Toast.LENGTH_LONG).show()
         }
     }
 
-    private fun requestFloatingOverlay(explicitRequest: Boolean = false) {
+    private fun requestFloatingOverlay() {
         if (Settings.canDrawOverlays(this)) {
             showOverlayAndOpenCamera()
             return
         }
         val overlayPrefs = getSharedPreferences(OVERLAY_PREFERENCES, MODE_PRIVATE)
-        if (overlayPrefs.getBoolean(OVERLAY_PERMISSION_DECIDED, false) && !explicitRequest) {
-            launchNativeCamera()
-            return
-        }
-        overlayPermissionPending = true
-        val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION).apply {
-            data = "package:$packageName".toUri()
-        }
-        runCatching { overlayPermissionLauncher.launch(intent) }
-            .onFailure {
-                overlayPermissionPending = false
-                overlayPrefs.edit { putBoolean(OVERLAY_PERMISSION_DECIDED, true) }
-                Toast.makeText(this, R.string.overlay_permission_denied, Toast.LENGTH_LONG).show()
-                launchNativeCamera()
-            }
+        if (overlayPermissionPending || overlayPrefs.getBoolean(OVERLAY_PERMISSION_PENDING, false)) return
+        overlayPermissionDialogState.value = OverlayPermissionDialogState.INTRO
     }
 
+    private fun launchOverlayPermissionSettings(generalSettingsOnly: Boolean = false) {
+        overlayPermissionDialogState.value = OverlayPermissionDialogState.HIDDEN
+        val overlayPrefs = getSharedPreferences(OVERLAY_PREFERENCES, MODE_PRIVATE)
+        overlayPermissionPending = true
+        overlayPrefs.edit { putBoolean(OVERLAY_PERMISSION_PENDING, true) }
+        val routes = if (generalSettingsOnly) {
+            listOf(OverlaySettingsPlan.generalSettingsRoute())
+        } else {
+            OverlaySettingsPlan.routes(packageName)
+        }
+        val route = OverlaySettingsPlan.launch(routes) { candidate ->
+            val intent = Intent(candidate.action).apply {
+                candidate.dataUri?.let { data = Uri.parse(it) }
+            }
+            runCatching { overlayPermissionLauncher.launch(intent) }
+                .fold({ NativeCameraAttempt.Started }, { NativeCameraAttempt.Failed(it.javaClass.simpleName) })
+        }
+        if (route == null) {
+            overlayPermissionPending = false
+            overlayPrefs.edit { putBoolean(OVERLAY_PERMISSION_PENDING, false) }
+            overlayPermissionDialogState.value = OverlayPermissionDialogState.SETTINGS_UNAVAILABLE
+        }
+    }
+
+    private fun finishOverlayPermissionRequest() {
+        val prefs = getSharedPreferences(OVERLAY_PREFERENCES, MODE_PRIVATE)
+        val pending = overlayPermissionPending || prefs.getBoolean(OVERLAY_PERMISSION_PENDING, false)
+        val completion = OverlayPermissionGate.complete(pending, Settings.canDrawOverlays(this))
+        if (completion == OverlayPermissionCompletion.NoPendingRequest) return
+        overlayPermissionPending = false
+        prefs.edit { putBoolean(OVERLAY_PERMISSION_PENDING, false) }
+        when (completion) {
+            OverlayPermissionCompletion.ShowOverlayThenLaunch -> {
+                overlayPermissionDialogState.value = OverlayPermissionDialogState.HIDDEN
+                showOverlayAndOpenCamera()
+            }
+            OverlayPermissionCompletion.KeepAppOpen -> overlayPermissionDialogState.value = OverlayPermissionDialogState.NOT_GRANTED
+            OverlayPermissionCompletion.NoPendingRequest -> Unit
+        }
+    }
     private fun showOverlayAndOpenCamera() {
+        if (overlayView?.isAttachedToWindow == false) removeFloatingOverlay()
         if (overlayView == null) {
             val manager = getSystemService(WINDOW_SERVICE) as WindowManager
             val metrics = resources.displayMetrics
@@ -262,6 +292,7 @@ class MainActivity : ComponentActivity() {
                             onReturnToFull = ::returnToFullInterface,
                             onClose = ::removeFloatingOverlay,
                             onOpenCamera = ::launchNativeCamera,
+                            cameraLaunchNotice = cameraLaunchNoticeVisible.value,
                         )
                     }
                 }
@@ -281,28 +312,69 @@ class MainActivity : ComponentActivity() {
             }
             try {
                 manager.addView(view, params)
+                overlayWindowManager = manager
+                overlayView = view
+                overlayLayoutParams = params
+                overlayLifecycleOwner = hostOwner
                 view.viewTreeObserver.addOnWindowFocusChangeListener { hasFocus ->
                     if (!hasFocus && (params.flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) == 0) {
                         setFloatingSearchFocus(false)
                     }
                 }
-                overlayWindowManager = manager
-                overlayView = view
-                overlayLayoutParams = params
-                overlayLifecycleOwner = hostOwner
                 view.alpha = overlayOpacity.floatValue
                 resizeFloatingOverlay(minimized = true)
-            } catch (_: SecurityException) {
-                hostOwner.destroy()
-                Toast.makeText(this, R.string.overlay_permission_denied, Toast.LENGTH_LONG).show()
-                return
-            } catch (_: WindowManager.BadTokenException) {
-                hostOwner.destroy()
-                Toast.makeText(this, R.string.overlay_permission_denied, Toast.LENGTH_LONG).show()
+            } catch (error: RuntimeException) {
+                Log.e(TAG, "Unable to attach floating overlay", error)
+                if (overlayView === view) removeFloatingOverlay() else {
+                    runCatching { manager.removeView(view) }
+                    hostOwner.destroy()
+                }
+                Toast.makeText(this, R.string.overlay_attach_failed, Toast.LENGTH_LONG).show()
+                overlayPermissionDialogState.value = OverlayPermissionDialogState.ATTACH_FAILED
                 return
             }
         }
-        launchNativeCamera()
+        val attachedView = overlayView ?: return
+        openCameraAfterOverlayAttached(attachedView)
+    }
+
+    private fun openCameraAfterOverlayAttached(view: ComposeView) {
+        if (overlayCameraLaunchScheduled) return
+        overlayCameraLaunchScheduled = true
+        fun launchWhenReady() {
+            view.post {
+                overlayCameraLaunchScheduled = false
+                if (overlayView !== view) return@post
+                if (!view.isAttachedToWindow) {
+                    removeFloatingOverlay()
+                    Toast.makeText(this, R.string.overlay_attach_failed, Toast.LENGTH_LONG).show()
+                    return@post
+                }
+                if (!Settings.canDrawOverlays(this)) {
+                    removeFloatingOverlay()
+                    cameraLaunchNoticeVisible.value = true
+                    Toast.makeText(this, R.string.overlay_permission_denied, Toast.LENGTH_LONG).show()
+                    return@post
+                }
+                launchNativeCamera()
+            }
+        }
+        if (view.isAttachedToWindow) {
+            launchWhenReady()
+        } else {
+            val listener = object : android.view.View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: android.view.View) {
+                    v.removeOnAttachStateChangeListener(this)
+                    launchWhenReady()
+                }
+
+                override fun onViewDetachedFromWindow(v: android.view.View) {
+                    overlayCameraLaunchScheduled = false
+                    v.removeOnAttachStateChangeListener(this)
+                }
+            }
+            view.addOnAttachStateChangeListener(listener)
+        }
     }
 
     private fun moveFloatingOverlay(deltaX: Float, deltaY: Float) {
@@ -380,6 +452,7 @@ class MainActivity : ComponentActivity() {
         overlayView = null
         overlayWindowManager = null
         overlayLayoutParams = null
+        overlayCameraLaunchScheduled = false
     }
 
     private fun returnToFullInterface() {
@@ -478,7 +551,17 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openCamera() {
-        requestFloatingOverlay(explicitRequest = false)
+        requestFloatingOverlay()
+    }
+
+    private fun continueWithoutFloatingPanel() {
+        overlayPermissionDialogState.value = OverlayPermissionDialogState.HIDDEN
+        launchNativeCamera()
+    }
+
+    private fun retryOverlayPanel() {
+        overlayPermissionDialogState.value = OverlayPermissionDialogState.HIDDEN
+        if (Settings.canDrawOverlays(this)) showOverlayAndOpenCamera() else launchOverlayPermissionSettings()
     }
 
     private fun setFloatingSearchFocus(focused: Boolean) {
@@ -498,39 +581,154 @@ class MainActivity : ComponentActivity() {
 
     private fun launchNativeCamera() {
         refreshServiceStatus()
-        val xiaomiVersion = XiaomiCamera.installedVersion(this).takeIf { xiaomiFamily }
-        if (xiaomiVersion != null) {
-            for (intent in XiaomiCamera.launchIntents(this)) {
-                try {
-                    startActivity(intent)
-                    cameraWasLaunchedForOverlay = overlayView != null
-                    AuthorizedCameraStore.authorize(this, XiaomiCamera.PACKAGE, xiaomiVersion)
-                    cameraVersion.value = xiaomiVersion
-                    if (experimentalEdition && (!accessibilityEnabled.value || !serviceConnected.value || manualMode.value)) Toast.makeText(this, R.string.camera_open_manual_only, Toast.LENGTH_LONG).show()
-                    return
-                } catch (_: ActivityNotFoundException) {
-                    // Some camera versions only expose the launcher activity.
-                } catch (_: SecurityException) {
-                    // The activity can be present and unavailable to third-party apps.
-                }
-            }
+        cameraLaunchNoticeVisible.value = false
+        val standard = NativeCameraLaunchPlan.launch(NativeCameraLaunchPlan.routes(), ::attemptCameraRoute)
+        if (standard is NativeCameraLaunchOutcome.Requested) {
+            recordCameraLaunchRequest(standard.route)
+            return
         }
-        val camera = AuthorizedCameraStore.resolveDefaultCamera(this)
-        if (camera != null) {
-            try {
-                startActivity(camera.intent)
-                cameraWasLaunchedForOverlay = overlayView != null
-                AuthorizedCameraStore.authorize(this, camera.packageName, camera.versionName)
-                cameraVersion.value = camera.versionName
-                if (experimentalEdition && (!accessibilityEnabled.value || !serviceConnected.value || manualMode.value)) Toast.makeText(this, R.string.camera_open_manual_only, Toast.LENGTH_LONG).show()
+
+        val dynamic = detectDynamicCameraApps()
+        val standardIntents = NativeCameraLaunchPlan.routes().map(::cameraIntent)
+        val resolvedDefault = standardIntents.asSequence().mapNotNull { intent ->
+            runCatching { packageManager.resolveActivity(intent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName }.getOrNull()
+        }.firstOrNull()
+        when (val selection = NativeCameraLaunchPlan.chooseCandidate(dynamic, resolvedDefault)) {
+            is CameraCandidateSelection.Launch -> if (attemptCameraChoice(selection.candidate)) return
+            is CameraCandidateSelection.AskUser -> {
+                cameraAppChoices.value = selection.candidates
                 return
-            } catch (_: ActivityNotFoundException) {
-                // The default camera can disappear between resolution and launch.
-            } catch (_: SecurityException) {
-                // Respect Android restrictions for camera launch intents.
+            }
+            CameraCandidateSelection.None -> Unit
+        }
+
+        val oemCandidates = cameraPackageRoutes()
+        when (val selection = NativeCameraLaunchPlan.chooseCandidate(oemCandidates, resolvedDefault)) {
+            is CameraCandidateSelection.Launch -> if (attemptCameraChoice(selection.candidate)) return
+            is CameraCandidateSelection.AskUser -> {
+                cameraAppChoices.value = selection.candidates
+                return
+            }
+            CameraCandidateSelection.None -> Unit
+        }
+        cameraLaunchNoticeVisible.value = overlayView?.isAttachedToWindow == true && Settings.canDrawOverlays(this)
+        Log.w(TAG, "No native camera route accepted; standardFailures=${(standard as? NativeCameraLaunchOutcome.Unavailable)?.failures?.map { it.second }.orEmpty()}")
+        Toast.makeText(this, if (cameraLaunchNoticeVisible.value) R.string.camera_open_manual_with_overlay else R.string.camera_open_error, Toast.LENGTH_LONG).show()
+    }
+
+    private fun recordCameraLaunchRequest(route: NativeCameraRoute) {
+        Log.i(TAG, "Native camera start request accepted; visible camera state is not verified")
+        val targetPackage = route.packageName?.takeIf { it != this.packageName }
+        val version = targetPackage?.let { AuthorizedCameraStore.detectVersion(this, it) }
+        if (targetPackage != null && version != null) {
+            AuthorizedCameraStore.authorize(this, targetPackage, version)
+            cameraVersion.value = version
+        }
+        if (experimentalEdition && (!accessibilityEnabled.value || !serviceConnected.value || manualMode.value)) Toast.makeText(this, R.string.camera_open_manual_only, Toast.LENGTH_LONG).show()
+    }
+
+    private fun cameraIntent(route: NativeCameraRoute): Intent = Intent(route.action).apply {
+        route.category?.let(::addCategory)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun detectDynamicCameraApps(): List<NativeCameraAppChoice> {
+        val packageManager = packageManager
+        val candidates = NativeCameraLaunchPlan.routes().flatMap { route ->
+            val intent = cameraIntent(route)
+            val matches = runCatching {
+                packageManager.queryIntentActivities(intent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
+            }.onFailure { error ->
+                Log.w(TAG, "Camera intent query failed for ${route.action}/${route.category ?: "none"}", error)
+            }.getOrDefault(emptyList())
+            matches.mapNotNull { resolveInfo ->
+                val activity = resolveInfo.activityInfo ?: return@mapNotNull null
+                val appInfo = runCatching { packageManager.getApplicationInfo(activity.packageName, 0) }.getOrNull()
+                    ?: return@mapNotNull null
+                val permissionAllowed = activity.permission.isNullOrBlank() || checkSelfPermission(activity.permission) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                if (!CameraPackageCatalog.isEligible(appInfo.enabled, activity.enabled, activity.exported, permissionAllowed) || activity.packageName == this.packageName) return@mapNotNull null
+                val system = appInfo.flags and (android.content.pm.ApplicationInfo.FLAG_SYSTEM or android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
+                val label = runCatching { resolveInfo.loadLabel(packageManager).toString() }.getOrNull()
+                    ?: runCatching { packageManager.getApplicationLabel(appInfo).toString() }.getOrDefault(activity.packageName)
+                NativeCameraAppChoice(
+                    packageName = activity.packageName,
+                    label = label,
+                    action = route.action,
+                    category = route.category,
+                    activityName = activity.name,
+                    systemApplication = system,
+                )
+            }
+        }.distinctBy { it.packageName to it.activityName }
+        return candidates
+    }
+
+    private fun cameraPackageRoutes(): List<NativeCameraAppChoice> {
+        val candidates = CameraPackageCatalog.candidates(assets, Build.MANUFACTURER, Build.BRAND)
+        return candidates.mapNotNull { candidatePackage ->
+            if (candidatePackage == packageName) return@mapNotNull null
+            val appInfo = runCatching { packageManager.getApplicationInfo(candidatePackage, 0) }.getOrNull()
+                ?: return@mapNotNull null
+            val isSystem = appInfo.flags and (android.content.pm.ApplicationInfo.FLAG_SYSTEM or android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
+            if (!appInfo.enabled || !isSystem) return@mapNotNull null
+            val intent = runCatching { packageManager.getLaunchIntentForPackage(candidatePackage) }.getOrNull()
+                ?: return@mapNotNull null
+            val activity = runCatching {
+                @Suppress("DEPRECATION")
+                packageManager.resolveActivity(intent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo
+            }.getOrNull() ?: return@mapNotNull null
+            val permissionAllowed = activity.permission.isNullOrBlank() || checkSelfPermission(activity.permission) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (!CameraPackageCatalog.isEligible(appInfo.enabled, activity.enabled, activity.exported, permissionAllowed) || activity.packageName != candidatePackage) return@mapNotNull null
+            val label = runCatching { packageManager.getApplicationLabel(appInfo).toString() }.getOrDefault(candidatePackage)
+            NativeCameraAppChoice(
+                packageName = candidatePackage,
+                label = label,
+                action = intent.action ?: Intent.ACTION_MAIN,
+                category = intent.categories?.firstOrNull(),
+                activityName = activity.name,
+                systemApplication = true,
+            )
+        }.distinctBy { it.packageName to it.activityName }
+    }
+
+    private fun launchSelectedCameraApp(candidate: NativeCameraAppChoice) {
+        cameraAppChoices.value = emptyList()
+        if (!attemptCameraChoice(candidate)) {
+            cameraLaunchNoticeVisible.value = overlayView?.isAttachedToWindow == true && Settings.canDrawOverlays(this)
+            Toast.makeText(this, if (cameraLaunchNoticeVisible.value) R.string.camera_open_manual_with_overlay else R.string.camera_open_error, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun attemptCameraChoice(candidate: NativeCameraAppChoice): Boolean {
+        val route = NativeCameraRoute(candidate.action, candidate.category, candidate.packageName, candidate.activityName)
+        return when (val result = attemptCameraRoute(route)) {
+            NativeCameraAttempt.Started -> {
+                recordCameraLaunchRequest(route)
+                true
+            }
+            is NativeCameraAttempt.Failed -> false
+        }
+    }
+
+    private fun attemptCameraRoute(route: NativeCameraRoute): NativeCameraAttempt {
+        val intent = cameraIntent(route).apply {
+            route.packageName?.let { targetPackage ->
+                if (route.activityName != null) setClassName(targetPackage, route.activityName) else setPackage(targetPackage)
             }
         }
-        Toast.makeText(this, R.string.camera_open_error, Toast.LENGTH_SHORT).show()
+        return try {
+            startActivity(intent)
+            NativeCameraAttempt.Started
+        } catch (error: ActivityNotFoundException) {
+            Log.w(TAG, "Native camera route unavailable: ${route.action}/${route.category ?: "none"}/${route.packageName ?: "implicit"}")
+            NativeCameraAttempt.Failed(error.javaClass.simpleName)
+        } catch (error: SecurityException) {
+            Log.w(TAG, "Native camera route rejected: ${route.action}/${route.category ?: "none"}/${route.packageName ?: "implicit"}")
+            NativeCameraAttempt.Failed(error.javaClass.simpleName)
+        } catch (error: RuntimeException) {
+            Log.w(TAG, "Native camera route failed: ${route.action}/${route.category ?: "none"}/${route.packageName ?: "implicit"}", error)
+            NativeCameraAttempt.Failed(error.javaClass.simpleName)
+        }
     }
 
     private companion object {
@@ -541,7 +739,7 @@ class MainActivity : ComponentActivity() {
         const val OVERLAY_HEIGHT_SCALE = "height_scale"
         const val OVERLAY_OPACITY = "opacity"
         const val OVERLAY_LOCKED = "locked"
-        const val OVERLAY_PERMISSION_DECIDED = "permission_decided"
+        const val OVERLAY_PERMISSION_PENDING = "permission_pending"
     }
 }
 
