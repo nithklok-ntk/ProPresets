@@ -12,6 +12,8 @@ import com.propresets.camera.profiles.data.local.toDomain
 import com.propresets.camera.profiles.model.PhotoProfile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -25,7 +27,7 @@ class RoomProfileRepository(
     override fun observeProfiles(filter: ProfileFilter): Flow<List<PhotoProfile>> =
         profileDao.observeProfiles(filter.categoryId, filter.favoritesOnly).map { records ->
             records.map(PhotoProfileRecord::toDomain)
-        }
+        }.flowOn(Dispatchers.IO)
 
     override suspend fun getProfile(id: String): PhotoProfile? =
         profileDao.getProfile(id)?.toDomain()
@@ -40,8 +42,11 @@ class RoomProfileRepository(
         if (factoryCatalogSeeded) return@withLock 0
         val manualCatalog = manualCatalogProvider()
         val profiles = manualCatalog?.profiles ?: FactoryProfileCatalog.profiles
-        val alreadyPresent = profileDao.countFactoryProfiles()
-        val inserted = if (alreadyPresent >= profiles.size) 0 else profileDao.seedFactoryProfiles(profiles)
+        val inserted = if (manualCatalog != null) {
+            profileDao.updateFactoryCatalog(profiles, manualCatalog.revision, manualCatalog.digest)
+        } else {
+            profileDao.seedFactoryProfiles(profiles)
+        }
         manualCatalog?.let(ManualGuideV2Store::publish)
         factoryCatalogSeeded = true
         inserted

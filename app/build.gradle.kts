@@ -66,8 +66,8 @@ android {
     defaultConfig {
         minSdk = 31
         targetSdk = 36
-        versionCode = 91
-        versionName = "1.0.1"
+        versionCode = 92
+        versionName = "1.0.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -139,10 +139,13 @@ dependencies {
 }
 
 configurations.configureEach {
-    if (name == "debugAndroidTestRuntimeClasspath" || name == "qaAndroidTestRuntimeClasspath") {
+    if (name.endsWith("AndroidTestRuntimeClasspath", ignoreCase = true)) {
         resolutionStrategy.force(
+            "org.jetbrains.kotlinx:kotlinx-serialization-bom:1.8.1",
             "org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.1",
             "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.8.1",
+            "org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1",
+            "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.8.1",
         )
     }
 }

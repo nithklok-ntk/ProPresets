@@ -14,6 +14,7 @@ import com.propresets.camera.profiles.model.ProfileModality
 import com.propresets.camera.profiles.model.ProfileVersion
 import com.propresets.camera.profiles.model.ProfileAccessory
 import com.propresets.camera.profiles.model.ProfileCameraFacing
+import com.propresets.camera.profiles.data.transfer.CaptureVariantCodec
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -62,9 +63,12 @@ internal fun ProfileVersionEntity.toDomain() = ProfileVersion(
 )
 
 private fun PhotoProfile.toSnapshotJson(): String = JSONObject()
+    .put("captureVariants", CaptureVariantCodec.encode(variants))
+    .put("defaultVariantId", defaultVariantId ?: JSONObject.NULL)
     .put("id", id)
     .put("name", name)
     .put("categoryId", categoryId)
+    .put("subcategoryId", subcategoryId ?: JSONObject.NULL)
     .put("description", description)
     .put("intent", intent)
     .put("recommendedConditions", recommendedConditions.toJsonArray())
@@ -145,6 +149,7 @@ private fun photoProfileFromSnapshotJson(snapshotJson: String): PhotoProfile {
         id = json.getString("id"),
         name = json.getString("name"),
         categoryId = json.getString("categoryId"),
+        subcategoryId = json.nullableString("subcategoryId"),
         description = json.getString("description"),
         intent = json.getString("intent"),
         recommendedConditions = json.getJSONArray("recommendedConditions").toStringList(),
@@ -153,6 +158,8 @@ private fun photoProfileFromSnapshotJson(snapshotJson: String): PhotoProfile {
         lensRecommendation = json.nullableString("lensRecommendation"),
         adaptationRules = json.getJSONArray("adaptationRules").toStringList(),
         parameters = parameters,
+        variants = CaptureVariantCodec.decode(json.optJSONArray("captureVariants")),
+        defaultVariantId = json.nullableString("defaultVariantId"),
         isFactory = false,
         factoryVersion = null,
         derivedFromFactoryId = json.nullableString("derivedFromFactoryId"),

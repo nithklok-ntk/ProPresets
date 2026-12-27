@@ -20,8 +20,9 @@ import com.propresets.camera.calibration.data.local.CameraCalibrationEntity
         CameraCalibrationEntity::class,
         CalibrationRouteStepEntity::class,
         CalibratedValueEntity::class,
+        CatalogRevisionEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = true,
 )
 abstract class ProfileDatabase : RoomDatabase() {
@@ -37,7 +38,13 @@ abstract class ProfileDatabase : RoomDatabase() {
                 context.applicationContext,
                 ProfileDatabase::class.java,
                 "pro-presets.db",
-            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7).build().also { instance = it }
+            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).build().also { instance = it }
+        }
+
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS catalog_revision (id INTEGER NOT NULL PRIMARY KEY, revision INTEGER NOT NULL, digest TEXT NOT NULL)")
+            }
         }
 
         val MIGRATION_6_7 = object : Migration(6, 7) {

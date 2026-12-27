@@ -1,0 +1,167 @@
+[
+  {
+    "profileId": "factory.video-night-landscape",
+    "variantId": "motion-natural",
+    "parameter": "exposure.iso",
+    "previous": 50,
+    "corrected": 271,
+    "referenceAperture": 1.9,
+    "referenceEV100": 6,
+    "shutterSeconds": 0.020833333333333332,
+    "reason": "Preserve frame cadence and shutter; adjust ISO to reference EV100. Hardware support unknown."
+  },
+  {
+    "profileId": "factory.video-night-city",
+    "variantId": "motion-natural",
+    "parameter": "exposure.iso",
+    "previous": 50,
+    "corrected": 271,
+    "referenceAperture": 1.9,
+    "referenceEV100": 6,
+    "shutterSeconds": 0.020833333333333332,
+    "reason": "Preserve frame cadence and shutter; adjust ISO to reference EV100. Hardware support unknown."
+  },
+  {
+    "profileId": "factory.video-night-architecture",
+    "variantId": "motion-natural",
+    "parameter": "exposure.iso",
+    "previous": 50,
+    "corrected": 271,
+    "referenceAperture": 1.9,
+    "referenceEV100": 6,
+    "shutterSeconds": 0.020833333333333332,
+    "reason": "Preserve frame cadence and shutter; adjust ISO to reference EV100. Hardware support unknown."
+  },
+  {
+    "profileId": "factory.video-night-portrait",
+    "variantId": "motion-natural",
+    "parameter": "exposure.iso",
+    "previous": 50,
+    "corrected": 271,
+    "referenceAperture": 1.9,
+    "referenceEV100": 6,
+    "shutterSeconds": 0.020833333333333332,
+    "reason": "Preserve frame cadence and shutter; adjust ISO to reference EV100. Hardware support unknown."
+  },
+  {
+    "profileId": "factory.video-night-motorcycle",
+    "variantId": "motion-natural",
+    "parameter": "exposure.iso",
+    "previous": 50,
+    "corrected": 271,
+    "referenceAperture": 1.9,
+    "referenceEV100": 6,
+    "shutterSeconds": 0.020833333333333332,
+    "reason": "Preserve frame cadence and shutter; adjust ISO to reference EV100. Hardware support unknown."
+  },
+  {
+    "profileId": "factory.video-night-walk",
+    "variantId": "motion-natural",
+    "parameter": "exposure.iso",
+    "previous": 50,
+    "corrected": 271,
+    "referenceAperture": 1.9,
+    "referenceEV100": 6,
+    "shutterSeconds": 0.020833333333333332,
+    "reason": "Preserve frame cadence and shutter; adjust ISO to reference EV100. Hardware support unknown."
+  },
+  {
+    "profileId": "factory.video-cinematic-night",
+    "variantId": "motion-natural",
+    "parameter": "exposure.iso",
+    "previous": 50,
+    "corrected": 271,
+    "referenceAperture": 1.9,
+    "referenceEV100": 6,
+    "shutterSeconds": 0.020833333333333332,
+    "reason": "Preserve frame cadence and shutter; adjust ISO to reference EV100. Hardware support unknown."
+  },
+  {
+    "profileId": "factory.video-concerts",
+    "variantId": "motion-natural",
+    "parameter": "exposure.iso",
+    "previous": 50,
+    "corrected": 271,
+    "referenceAperture": 1.9,
+    "referenceEV100": 6,
+    "shutterSeconds": 0.020833333333333332,
+    "reason": "Preserve frame cadence and shutter; adjust ISO to reference EV100. Hardware support unknown."
+  },
+  {
+    "profileId": "factory.video-fireworks",
+    "variantId": "motion-natural",
+    "parameter": "exposure.iso",
+    "previous": 50,
+    "corrected": 271,
+    "referenceAperture": 1.9,
+    "referenceEV100": 6,
+    "shutterSeconds": 0.020833333333333332,
+    "reason": "Preserve frame cadence and shutter; adjust ISO to reference EV100. Hardware support unknown."
+  },
+  {
+    "profileId": "factory.front-video-vlog-night",
+    "variantId": "motion-natural",
+    "parameter": "exposure.iso",
+    "previous": 50,
+    "corrected": 271,
+    "referenceAperture": 1.9,
+    "referenceEV100": 6,
+    "shutterSeconds": 0.020833333333333332,
+    "reason": "Preserve frame cadence and shutter; adjust ISO to reference EV100. Hardware support unknown."
+  },
+  {
+    "profileId": "factory.video-rain-night",
+    "variantId": "motion-natural",
+    "parameter": "exposure.iso",
+    "previous": 50,
+    "corrected": 271,
+    "referenceAperture": 1.9,
+    "referenceEV100": 6,
+    "shutterSeconds": 0.020833333333333332,
+    "reason": "Preserve frame cadence and shutter; adjust ISO to reference EV100. Hardware support unknown."
+  },
+  {
+    "profileId": "factory.video-rain-urban",
+    "variantId": "motion-natural",
+    "parameter": "exposure.iso",
+    "previous": 50,
+    "corrected": 338,
+    "referenceAperture": 1.9,
+    "referenceEV100": 6,
+    "shutterSeconds": 0.016666666666666666,
+    "reason": "Preserve frame cadence and shutter; adjust ISO to reference EV100. Hardware support unknown."
+  },
+  {
+    "profileId": "factory.video-lightning",
+    "variantId": "motion-natural",
+    "parameter": "exposure.iso",
+    "previous": 50,
+    "corrected": 271,
+    "referenceAperture": 1.9,
+    "referenceEV100": 6,
+    "shutterSeconds": 0.020833333333333332,
+    "reason": "Preserve frame cadence and shutter; adjust ISO to reference EV100. Hardware support unknown."
+  },
+  {
+    "profileId": "factory.exp-cinematografia-noir-standard-video-rear",
+    "variantId": "motion-natural",
+    "parameter": "exposure.iso",
+    "previous": 50,
+    "corrected": 271,
+    "referenceAperture": 1.9,
+    "referenceEV100": 6,
+    "shutterSeconds": 0.020833333333333332,
+    "reason": "Preserve frame cadence and shutter; adjust ISO to reference EV100. Hardware support unknown."
+  },
+  {
+    "profileId": "factory.exp-cinematografia-de-neon-standard-video-rear",
+    "variantId": "motion-natural",
+    "parameter": "exposure.iso",
+    "previous": 50,
+    "corrected": 271,
+    "referenceAperture": 1.9,
+    "referenceEV100": 6,
+    "shutterSeconds": 0.020833333333333332,
+    "reason": "Preserve frame cadence and shutter; adjust ISO to reference EV100. Hardware support unknown."
+  }
+]

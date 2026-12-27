@@ -5,18 +5,22 @@
 Pro Presets es una aplicación gratuita, local e informativa para consultar recomendaciones mientras configuras manualmente la cámara nativa de Android. No controla la cámara ni aplica ajustes automáticamente.
 
 ## Descargar
-[Pro Presets 1.0.1 — GitHub Release](https://github.com/nithklok-ntk/ProPresets/releases/tag/v1.0.1) · [Descargar APK](https://github.com/nithklok-ntk/ProPresets/releases/download/v1.0.1/ProPresets-v1.0.1.apk)
+[Pro Presets 1.0.2 — GitHub Release](https://github.com/nithklok-ntk/ProPresets/releases/tag/v1.0.2) · [Descargar APK](https://github.com/nithklok-ntk/ProPresets/releases/download/v1.0.2/ProPresets-v1.0.2.apk)
 
-[Notas de lanzamiento en español](docs/releases/v1.0.1/RELEASE-NOTES.es.md) · [Release notes in English](docs/releases/v1.0.1/RELEASE-NOTES.en.md)
+[Notas de lanzamiento en español](docs/releases/v1.0.2/RELEASE-NOTES.es.md) · [Release notes in English](docs/releases/v1.0.2/RELEASE-NOTES.en.md)
 
-Android 12 o superior (API 31+), target SDK 36. Paquete `com.propresets.camera`, versión 1.0.1, código 91.
+Android 12 o superior (API 31+), target SDK 36. Paquete `com.propresets.camera`, versión 1.0.2, código 92.
 
-- APK SHA-256: D9AE86AFF7EFAF649194321DBFA92261BB98026D91C2F61499ECEEF6221CF4BE
+- APK SHA-256: 2A2EA5AE7EC3FA37DB3C4FE739D170C79AD1C9DC43873A024B751CDC11465E8F
 - Certificado SHA-256: 734E46DBDDE6F068AA6DCED006F214B5962E548270FD2EBB203530E448D2E4C5
 
 Mantén Play Protect activo y verifica el checksum antes de instalar.
 
 ## Funciones
+- 348 perfiles y 1.570 configuraciones, con valores iniciales revisados.
+- Nueve apariencias para la aplicación y el panel flotante.
+- Configuraciones múltiples en perfiles personalizados y persistencia del catálogo.
+- Contrato de interoperabilidad informativo para un futuro proyecto independiente.
 - 348 perfiles e imágenes locales para fotografía, vídeo, time-lapse y cámara lenta.
 - Categorías, subcategorías, búsqueda, filtros, favoritos e historial.
 - Recomendaciones principales y avanzadas, con unidades y alternativas.
@@ -47,7 +51,7 @@ La apertura de cámaras nativas depende de Android y del fabricante. Se validó 
 Requisitos: JDK 17 y Android SDK Platform 36, Build Tools 36.0.0 y Platform Tools.
 
 ~~~powershell
-.\gradlew.bat :app:testManualDebugUnitTest
+.\gradlew.bat :app:testManualQaUnitTest
 .\gradlew.bat :app:lintManualRelease :app:assembleManualRelease
 ~~~
 

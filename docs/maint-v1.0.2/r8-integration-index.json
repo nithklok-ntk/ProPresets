@@ -1,0 +1,2438 @@
+[
+  {
+    "profileId": "factory.full-moon",
+    "defaultVariantId": "astro-0",
+    "variantCount": 3,
+    "sceneClass": "moon",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.crescent-moon",
+    "defaultVariantId": "astro-0",
+    "variantCount": 3,
+    "sceneClass": "moon",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.quarter-moon",
+    "defaultVariantId": "astro-0",
+    "variantCount": 3,
+    "sceneClass": "moon",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.lunar-eclipse",
+    "defaultVariantId": "astro-0",
+    "variantCount": 3,
+    "sceneClass": "eclipse",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.planets",
+    "defaultVariantId": "astro-0",
+    "variantCount": 3,
+    "sceneClass": "planet",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.stars",
+    "defaultVariantId": "sky-0",
+    "variantCount": 3,
+    "sceneClass": "stars",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.milky-way",
+    "defaultVariantId": "sky-0",
+    "variantCount": 3,
+    "sceneClass": "stars",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.star-trails",
+    "defaultVariantId": "effect-0",
+    "variantCount": 3,
+    "sceneClass": "creative",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.day-landscape",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.night-landscape",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.sunrise",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "twilight",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.sunset",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "twilight",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.mountains",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.waterfalls",
+    "defaultVariantId": "effect-0",
+    "variantCount": 3,
+    "sceneClass": "creative",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.macro",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.wildlife",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.day-portrait",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.night-portrait",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.street",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.architecture",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.interiors",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.sports",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.light-trails",
+    "defaultVariantId": "effect-0",
+    "variantCount": 3,
+    "sceneClass": "creative",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.long-exposure",
+    "defaultVariantId": "effect-0",
+    "variantCount": 3,
+    "sceneClass": "creative",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.planetary-conjunction",
+    "defaultVariantId": "sky-0",
+    "variantCount": 3,
+    "sceneClass": "stars",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.starry-sky-landscape",
+    "defaultVariantId": "sky-0",
+    "variantCount": 3,
+    "sceneClass": "stars",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.forests",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.day-lakes-reflections",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.night-city",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.night-architecture",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.night-street-handheld",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.blue-hour",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "twilight",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.night-reflections",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.neon-lights",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.backlit-portrait",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.motorcycle-photography",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.moving-vehicles",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.night-long-exposure",
+    "defaultVariantId": "effect-0",
+    "variantCount": 3,
+    "sceneClass": "creative",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.travel-photography",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.night-handheld-photography",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.macro-insects",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.macro-flowers",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.macro-water-drops",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.macro-textures",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.macro-extreme",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-full-moon",
+    "defaultVariantId": "astro-0",
+    "variantCount": 3,
+    "sceneClass": "moon",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-crescent-moon",
+    "defaultVariantId": "astro-0",
+    "variantCount": 3,
+    "sceneClass": "moon",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-quarter-moon",
+    "defaultVariantId": "astro-0",
+    "variantCount": 3,
+    "sceneClass": "moon",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-lunar-eclipse",
+    "defaultVariantId": "astro-0",
+    "variantCount": 3,
+    "sceneClass": "eclipse",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-planets",
+    "defaultVariantId": "astro-0",
+    "variantCount": 3,
+    "sceneClass": "planet",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-planetary-conjunction",
+    "defaultVariantId": "sky-0",
+    "variantCount": 3,
+    "sceneClass": "stars",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-bright-stars",
+    "defaultVariantId": "sky-0",
+    "variantCount": 3,
+    "sceneClass": "stars",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-landscapes",
+    "defaultVariantId": "metered",
+    "variantCount": 7,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-nature",
+    "defaultVariantId": "metered",
+    "variantCount": 7,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-sunrise-sunset",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "twilight",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-wildlife",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-night-landscape",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-day-city",
+    "defaultVariantId": "metered",
+    "variantCount": 7,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-night-city",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-day-architecture",
+    "defaultVariantId": "metered",
+    "variantCount": 7,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-night-architecture",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-blue-hour",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "twilight",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-night-portrait",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-interviews",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-social-media",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-travel",
+    "defaultVariantId": "metered",
+    "variantCount": 7,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-day-motorcycle",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-night-motorcycle",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-day-walk",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-night-walk",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-sports-action",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-cinematic",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-cinematic-night",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-log",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-maximum-resolution",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-slow-motion",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-macro-general",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-macro-insects",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-macro-flowers",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-macro-water-drops",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-macro-cinematic",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-macro-extreme",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-macro-slow-motion",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-starry-sky",
+    "defaultVariantId": "sky-0",
+    "variantCount": 3,
+    "sceneClass": "stars",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-milky-way",
+    "defaultVariantId": "sky-0",
+    "variantCount": 3,
+    "sceneClass": "stars",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-meteor-shower",
+    "defaultVariantId": "sky-0",
+    "variantCount": 3,
+    "sceneClass": "stars",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-moonrise-set",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "twilight",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-starry-landscape",
+    "defaultVariantId": "sky-0",
+    "variantCount": 3,
+    "sceneClass": "stars",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-clouds",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-sunrise",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "twilight",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-sunset",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "twilight",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-fog",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-day-city",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-night-city",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-urban-traffic",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-day-night-transition",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "transition",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-macro-flowering",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-macro-germination",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-macro-thaw-evaporation",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-macro-crystallization",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.pets",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.concerts",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.indoor-portrait",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.street-day",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.food",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.product",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.documents",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.silhouettes",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.panning",
+    "defaultVariantId": "effect-0",
+    "variantCount": 3,
+    "sceneClass": "creative",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.fireworks",
+    "defaultVariantId": "effect-0",
+    "variantCount": 3,
+    "sceneClass": "creative",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.rain-landscape",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.moon-landscape",
+    "defaultVariantId": "astro-0",
+    "variantCount": 3,
+    "sceneClass": "moon",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-pets",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-food",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-product",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-day-portrait",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-concerts",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-indoor",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-silhouette",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-rain",
+    "defaultVariantId": "metered",
+    "variantCount": 7,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-waterfalls",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-fireworks",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-shadows",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-construction",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-crowds",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-tides",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-waterfalls",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-rain-window",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-night-to-day",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "transition",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-storms",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-selfie-day",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-selfie-night",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-selfie-indoor",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-selfie-backlit",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-selfie-group",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-professional",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-travel",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-landscape",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-city-night",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-sunset",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "twilight",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-natural",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-cinematic",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-monochrome",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-studio",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-bokeh",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-video-vlog-day",
+    "defaultVariantId": "metered",
+    "variantCount": 7,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-video-vlog-night",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-video-travel",
+    "defaultVariantId": "metered",
+    "variantCount": 7,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-video-walk",
+    "defaultVariantId": "metered",
+    "variantCount": 7,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-video-presentation",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-video-interview",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-video-tutorial",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-video-social",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-video-teleprompter",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-video-cinematic",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-video-backlit",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-video-slow-motion",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-tl-study",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-tl-training",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-tl-crafts",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-tl-selfie-landscape",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-tl-preparation",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.rain-day",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.rain-night",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.rain-urban",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.rain-long-exposure",
+    "defaultVariantId": "effect-0",
+    "variantCount": 3,
+    "sceneClass": "creative",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.rain-window",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.rain-portrait",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.lightning",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.storm-clouds",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.fog-day",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.fog-night",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.snow-landscape",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.birds-in-flight",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.aurora",
+    "defaultVariantId": "sky-0",
+    "variantCount": 3,
+    "sceneClass": "stars",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.meteor-shower",
+    "defaultVariantId": "sky-0",
+    "variantCount": 3,
+    "sceneClass": "stars",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.comet",
+    "defaultVariantId": "sky-0",
+    "variantCount": 3,
+    "sceneClass": "stars",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.earthshine",
+    "defaultVariantId": "astro-0",
+    "variantCount": 3,
+    "sceneClass": "earthshine",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.macro-droplet-impact",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.macro-backlit-leaf",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.macro-jewelry",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.macro-snow-crystals",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.interior-window-hdr",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.group-portrait",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-window-light",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-rain-portrait",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-rain-day",
+    "defaultVariantId": "metered",
+    "variantCount": 7,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-rain-night",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-rain-urban",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-rain-window",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-rain-slow-motion",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-lightning",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-fog",
+    "defaultVariantId": "metered",
+    "variantCount": 7,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-snow",
+    "defaultVariantId": "metered",
+    "variantCount": 7,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-birds-in-flight",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-aurora",
+    "defaultVariantId": "sky-0",
+    "variantCount": 3,
+    "sceneClass": "stars",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-macro-droplet-impact-slow",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-macro-jewelry",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-interview-noisy",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-video-rain",
+    "defaultVariantId": "metered",
+    "variantCount": 7,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.video-high-contrast-hdr",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-video-product-demo",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-urban-rain",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-puddle-accumulation",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-aurora",
+    "defaultVariantId": "sky-0",
+    "variantCount": 3,
+    "sceneClass": "stars",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-snow-accumulation",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-macro-condensation",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-lunar-eclipse",
+    "defaultVariantId": "astro-0",
+    "variantCount": 3,
+    "sceneClass": "eclipse",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.tl-night-fog",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.front-tl-group-activity",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-motocicleta-en-paisaje-montanoso-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-motocicleta-en-bosque-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-motocicleta-en-carretera-panoramica-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-motocicleta-en-ciudad-diurna-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-motocicleta-editorial-urbana-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-motocicleta-en-ciudad-nocturna-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-motocicleta-con-reflejos-nocturnos-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-motocicleta-al-amanecer-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "twilight",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-motocicleta-al-atardecer-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "twilight",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-motocicleta-en-hora-azul-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "twilight",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-motocicleta-con-cielo-estrellado-still-rear",
+    "defaultVariantId": "sky-0",
+    "variantCount": 3,
+    "sceneClass": "stars",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-motocicleta-en-silueta-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-detalles-del-motor-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-detalles-de-instrumentacion-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-motocicleta-en-movimiento-congelado-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-barrido-de-motocicleta-still-rear",
+    "defaultVariantId": "effect-0",
+    "variantCount": 3,
+    "sceneClass": "creative",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-presentacion-cinematografica-de-motocicleta-standard-video-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 7,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-recorrido-pov-en-motocicleta-standard-video-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 7,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-recorrido-off-road-en-motocicleta-standard-video-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 7,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-detalles-cinematograficos-de-motocicleta-standard-video-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 7,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-ruta-en-motocicleta-hyperlapse-time-lapse-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-motocicleta-estacionada-con-paisaje-cambiante-time-lapse-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-salpicaduras-de-barro-de-motocicleta-slow-motion-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-paso-de-motocicleta-en-camara-lenta-slow-motion-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-automovil-clasico-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-automovil-deportivo-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-interior-de-automovil-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-barrido-de-automovil-still-rear",
+    "defaultVariantId": "effect-0",
+    "variantCount": 3,
+    "sceneClass": "creative",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-caminos-rurales-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-miradores-panoramicos-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-camping-diurno-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-senderismo-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-camping-nocturno-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-fogata-nocturna-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-montaje-de-campamento-time-lapse-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-documental-de-viaje-standard-video-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 7,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-selfie-con-motocicleta-still-front",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-selfie-con-casco-de-motociclista-still-front",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-selfie-durante-camping-still-front",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-vlog-de-motocicleta-en-parada-standard-video-front",
+    "defaultVariantId": "metered",
+    "variantCount": 7,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-mascota-de-pelaje-oscuro-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-mascota-de-pelaje-claro-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-mascota-con-luz-de-ventana-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-mascota-durmiendo-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-mascota-en-movimiento-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-mascota-con-iluminacion-tenue-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-mascota-saltando-slow-motion-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-mascota-jugando-en-camara-lenta-slow-motion-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-selfie-con-mascota-still-front",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-interaccion-con-mascota-frente-a-camara-standard-video-front",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-macro-de-ojos-de-animales-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-detalles-de-pelaje-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-monedas-y-grabados-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-componentes-electronicos-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-prismas-y-refraccion-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-hongos-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-telaranas-con-rocio-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-mariposas-en-movimiento-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-jupiter-y-sus-lunas-still-rear",
+    "defaultVariantId": "astro-0",
+    "variantCount": 3,
+    "sceneClass": "planet",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-saturno-y-sus-anillos-still-rear",
+    "defaultVariantId": "astro-0",
+    "variantCount": 3,
+    "sceneClass": "planet",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-marte-still-rear",
+    "defaultVariantId": "astro-0",
+    "variantCount": 3,
+    "sceneClass": "planet",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-venus-still-rear",
+    "defaultVariantId": "astro-0",
+    "variantCount": 3,
+    "sceneClass": "planet",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-constelaciones-still-rear",
+    "defaultVariantId": "sky-0",
+    "variantCount": 3,
+    "sceneClass": "stars",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-cumulos-estelares-still-rear",
+    "defaultVariantId": "sky-0",
+    "variantCount": 3,
+    "sceneClass": "stars",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-nebulosa-de-orion-still-rear",
+    "defaultVariantId": "sky-0",
+    "variantCount": 3,
+    "sceneClass": "stars",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-galaxia-de-andromeda-still-rear",
+    "defaultVariantId": "sky-0",
+    "variantCount": 3,
+    "sceneClass": "stars",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-movimiento-aparente-de-las-estrellas-time-lapse-rear",
+    "defaultVariantId": "sky-0",
+    "variantCount": 3,
+    "sceneClass": "stars",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-iglesias-y-arquitectura-gotica-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-ruinas-historicas-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-monumentos-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-pueblos-historicos-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-interior-de-iglesia-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-museos-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-monumentos-iluminados-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-recorrido-arquitectonico-standard-video-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 7,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-reptiles-en-movimiento-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-reptiles-en-reposo-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-arcoiris-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-rayos-de-luz-entre-nubes-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-salpicaduras-de-agua-slow-motion-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-ondas-en-superficie-de-agua-slow-motion-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-fotografia-gotica-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-dark-moody-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-low-key-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-high-key-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-estetica-vintage-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-estetica-analogica-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-fotografia-monocromatica-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-minimalismo-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-simetria-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-fotografia-abstracta-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-pintura-con-luz-still-rear",
+    "defaultVariantId": "effect-0",
+    "variantCount": 3,
+    "sceneClass": "creative",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-cinematografia-noir-standard-video-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-cinematografia-de-neon-standard-video-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-transiciones-de-iluminacion-time-lapse-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "transition",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-autorretrato-gotico-still-front",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-autorretrato-dark-moody-still-front",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-autorretrato-low-key-still-front",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-autorretrato-con-neon-still-front",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-autorretrato-high-key-still-front",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-autorretrato-vintage-still-front",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-estacion-de-trabajo-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-computador-con-iluminacion-rgb-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-relojes-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-figuras-y-miniaturas-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-instrumentos-musicales-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-cafe-y-bebidas-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-vapor-de-alimentos-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-preparacion-de-alimentos-standard-video-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-vertido-de-cafe-en-camara-lenta-slow-motion-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-impresion-3d-time-lapse-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-ensamblaje-y-reparacion-time-lapse-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-restauracion-de-objetos-time-lapse-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-pintura-artistica-time-lapse-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-ciclismo-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-patinaje-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-atletismo-still-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-salto-deportivo-en-camara-lenta-slow-motion-rear",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-presentacion-con-iluminacion-rgb-standard-video-front",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-tutorial-de-tecnologia-standard-video-front",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "portrait",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-movimiento-de-cabello-slow-motion-front",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.exp-expresiones-faciales-en-camara-lenta-slow-motion-front",
+    "defaultVariantId": "metered",
+    "variantCount": 5,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.v1f-aves-posadas-follaje",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "variable",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.v1f-colibri-alimentandose",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.v1f-ave-pescando",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.v1f-ave-nocturna-reposo",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.v1f-mamifero-dosel",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.v1f-mamifero-superficie-acuatica",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.v1f-libelula-en-vuelo",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.v1f-mariposa-contraluz",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.v1f-rana-bosque-humedo",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.v1f-orquidea-bosque-nublado",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "macro",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.v1f-flor-con-viento",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "motion",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.v1f-paramo-frailejones",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.v1f-manglar-reflejos",
+    "defaultVariantId": "metered",
+    "variantCount": 6,
+    "sceneClass": "landscape",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.v1f-eclipse-solar-filtrado",
+    "defaultVariantId": "filtered",
+    "variantCount": 2,
+    "sceneClass": "solar",
+    "safetyGate": "CERTIFIED_SOLAR_FILTER_CONFIRMED"
+  },
+  {
+    "profileId": "factory.v1f-luciernagas-en-bosque",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  },
+  {
+    "profileId": "factory.v1f-bioluminiscencia-costera",
+    "defaultVariantId": "metered",
+    "variantCount": 4,
+    "sceneClass": "night",
+    "safetyGate": null
+  }
+]

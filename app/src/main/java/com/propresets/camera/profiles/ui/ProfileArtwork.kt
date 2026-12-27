@@ -3,6 +3,8 @@ package com.propresets.camera.profiles.ui
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
+import android.content.res.Resources
 import android.net.Uri
 import android.annotation.SuppressLint
 import android.util.LruCache
@@ -20,6 +22,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,7 +34,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -80,12 +82,14 @@ internal fun ProfileArtwork(
     val resourceId = remember(resources, context.packageName, bundledArtworkId) {
         bundledArtworkId?.let { resources.getIdentifier(profileArtworkResourceName(it), "drawable", context.packageName) } ?: 0
     }
-    val customBitmap by produceState<Bitmap?>(null, context, customArtworkKey) {
-        value = withContext(Dispatchers.IO) {
-            customArtworkKey?.let { key ->
-                ProfileArtworkFiles.fileFor(context, key)?.let(ProfileArtworkFiles::loadCached)
+    val customBitmap = if (customArtworkKey == null) null else key(context, customArtworkKey) {
+        produceState<Bitmap?>(null) {
+            value = withContext(Dispatchers.IO) {
+                customArtworkKey?.let { key ->
+                    ProfileArtworkFiles.fileFor(context, key)?.let(ProfileArtworkFiles::loadCached)
+                }
             }
-        }
+        }.value
     }
     val shape = RoundedCornerShape(16.dp)
     val sizedModifier = when {
@@ -94,6 +98,13 @@ internal fun ProfileArtwork(
         else -> modifier
     }
     val artworkModifier = sizedModifier.clip(shape)
+    val bundledBitmap = if (resourceId == 0) null else key(resources, resourceId) {
+        produceState<Bitmap?>(BundledProfileArtworkCache.peek(resourceId)) {
+            value = if (resourceId == 0) null else withContext(Dispatchers.IO) {
+                BundledProfileArtworkCache.load(resources, resourceId)
+            }
+        }.value
+    }
 
     if (customBitmap != null) {
         Box(artworkModifier.clipToBounds()) {
@@ -109,10 +120,10 @@ internal fun ProfileArtwork(
                 },
             )
         }
-    } else if (resourceId != 0) {
+    } else if (resourceId != 0 && bundledBitmap != null) {
         Box(artworkModifier) {
             Image(
-                painter = painterResource(resourceId),
+                bitmap = bundledBitmap!!.asImageBitmap(),
                 contentDescription = stringResource(R.string.profile_artwork_description, profileName),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.matchParentSize(),
@@ -130,6 +141,8 @@ internal fun ProfileArtwork(
                 )
             }
         }
+    } else if (resourceId != 0) {
+        Box(artworkModifier.background(MaterialTheme.colorScheme.surfaceVariant))
     } else {
         Box(
             modifier = artworkModifier
@@ -155,6 +168,24 @@ internal fun ProfileArtwork(
                 modifier = Modifier.padding(16.dp),
             )
         }
+    }
+}
+
+/** Bounded shared cache; decoding bundled JPEGs never blocks scrolling or the overlay UI thread. */
+private object BundledProfileArtworkCache {
+    private val cache = object : LruCache<Int, Bitmap>(24 * 1024 * 1024) {
+        override fun sizeOf(key: Int, value: Bitmap) = value.byteCount
+    }
+    fun peek(id: Int): Bitmap? = if (id == 0) null else cache.get(id)
+    fun load(resources: Resources, id: Int): Bitmap? = synchronized(this) {
+        cache.get(id) ?: runCatching {
+            ImageDecoder.decodeBitmap(ImageDecoder.createSource(resources, id)) { decoder, info, _ ->
+                val width = info.size.width
+                val height = info.size.height
+                if (width > 960) decoder.setTargetSize(960, (height * 960f / width).toInt().coerceAtLeast(1))
+                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            }
+        }.getOrNull()?.also { cache.put(id, it) }
     }
 }
 

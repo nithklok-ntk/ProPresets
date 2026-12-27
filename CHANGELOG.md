@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.2
+
+- Updated 348 profiles and 1,570 configurations, with reviewed defaults.
+- Multiple configurations in custom profiles; improved catalog migration and persistence.
+- Nine appearances, clearer recommendations and floating-panel improvements.
+- Improved carousel fluency and memory use in measured laboratory scenarios.
+- Prepared an informational interoperability contract for the independent future Lux Noctis project.
+- Owner approved manual update, data retention, design, performance and security on Xiaomi 13T Pro. Real photographic validation remains pending and is non-blocking.
+
+
 ## 1.0.1 — 2026-12-22
 
 Maintenance release for native-camera compatibility, the optional floating panel, and catalog search.

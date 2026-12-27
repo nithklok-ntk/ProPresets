@@ -8,6 +8,8 @@ import com.propresets.camera.profiles.model.ProfileCameraFacing
 import com.propresets.camera.profiles.model.ProfileCaptureType
 import com.propresets.camera.profiles.model.ProfileModality
 import com.propresets.camera.profiles.model.ProfileParameter
+import com.propresets.camera.profiles.model.CaptureVariant
+import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -19,7 +21,10 @@ internal object ManualCatalogV2Provider {
     suspend fun load(context: Context): ManualCatalogV2Data = cached ?: withContext(Dispatchers.IO) {
         cached ?: synchronized(this) {
             cached ?: context.applicationContext.assets.open(ASSET_NAME).bufferedReader(Charsets.UTF_8).use { reader ->
-                JSONObject(reader.readText()).let(::decodeCatalog).also { catalog -> cached = catalog }
+                val text = reader.readText()
+                val digest = MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8))
+                    .joinToString("") { "%02x".format(it) }
+                decodeCatalog(JSONObject(text)).copy(digest = digest).also { catalog -> cached = catalog }
             }
         }
     }
@@ -63,7 +68,7 @@ internal object ManualCatalogV2Provider {
             if (row.optJSONObject("image")?.optBoolean("illustrative", false) == true) illustrativeImageIds += id
             require(guides.put(id, guide) == null) { "Duplicate manual profile ID: $id" }
         }
-        return ManualCatalogV2Data(profiles, guides, illustrativeImageIds, subcategoryIds)
+        return ManualCatalogV2Data(profiles, guides, illustrativeImageIds, subcategoryIds, root.optInt("editorialRevision", 3))
     }
 
     private fun decodeProfile(row: JSONObject, sortOrder: Int): PhotoProfile {
@@ -89,7 +94,7 @@ internal object ManualCatalogV2Provider {
                 List(array.length()) { array.getJSONObject(it).let(::decodeParameter) }
             },
             isFactory = true,
-            factoryVersion = 3,
+            factoryVersion = 6,
             derivedFromFactoryId = null,
             isFavorite = false,
             sortOrder = sortOrder,
@@ -101,6 +106,27 @@ internal object ManualCatalogV2Provider {
             preferredCameraFacing = ProfileCameraFacing.valueOf(row.getString("preferredCameraFacing")),
             requiredCameraFacing = requiredFacing,
             compatibleCameraFacings = compatible,
+            subcategoryId = row.nullableString("subcategoryId"),
+            defaultVariantId = row.nullableString("defaultVariantId"),
+            variants = row.optJSONArray("captureVariants")?.let { variants ->
+                object : AbstractList<CaptureVariant>(), com.propresets.camera.profiles.model.DeferredCaptureVariants {
+                    override val size: Int get() = variants.length()
+                    private val decoded by lazy(LazyThreadSafetyMode.PUBLICATION) {
+                        List(variants.length()) { index ->
+                    val variant = variants.getJSONObject(index)
+                    CaptureVariant(variant.getString("id"), variant.getString("name"), variant.optString("condition"),
+                        variant.getJSONArray("parameters").let { values ->
+                            List(values.length()) { decodeParameter(values.getJSONObject(it)) }
+                        }, variant.optString("caution"), variant.nullableNumber("referenceAperture"),
+                        variant.nullableNumber("referenceEv100"), variant.nullableNumber("requiredNdStops"),
+                        variant.optBoolean("solarFilterRequired"), variant.optJSONObject("conditionsStructured")?.toString(),
+                        variant.nullableString("unknownPolicy"), variant.optString("executionPolicy", "DISPLAY_ONLY"),
+                        variant.optString("capabilityStatus", "UNKNOWN"), variant.nullableString("evidence"))
+                        }.also { decoded -> require(decoded.map { it.id }.distinct().size == decoded.size) }
+                    }
+                    override fun get(index: Int): CaptureVariant = decoded[index]
+                }
+            }.orEmpty(),
         )
     }
 
@@ -147,6 +173,9 @@ internal object ManualCatalogV2Provider {
 
     private fun JSONObject.nullableString(key: String): String? =
         if (!has(key) || isNull(key)) null else optString(key).takeIf(String::isNotBlank)
+
+    private fun JSONObject.nullableNumber(key: String): Double? =
+        if (isNull(key)) null else getDouble(key).takeIf(Double::isFinite)
 
     private const val ASSET_NAME = "manual-catalog-v2.json"
 }

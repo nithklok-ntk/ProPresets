@@ -11,6 +11,14 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -19,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -37,11 +46,51 @@ import com.propresets.camera.profiles.catalog.ManualGuideV2Row
 import com.propresets.camera.profiles.catalog.ManualGuideV2Store
 import com.propresets.camera.profiles.model.ParameterValue
 import com.propresets.camera.profiles.model.PhotoProfile
+import com.propresets.camera.profiles.model.CaptureVariant
+import com.propresets.camera.profiles.model.selectedVariant
+import com.propresets.camera.profiles.model.ParameterState
 import com.propresets.camera.profiles.model.ProfileCaptureType
 import com.propresets.camera.profiles.model.ProfileParameter
 import com.propresets.camera.profiles.model.ProfileParameterKeys
 import java.text.NumberFormat
 import java.util.Locale
+
+/** Presentation-only filtering. The catalog and its interoperability contracts stay untouched. */
+internal object GuidePresentation {
+    private val technicalPattern = Regex("[=≈×²]|[a-z]+_[a-z]+|\\b(?:t_ref|ISO_ref|EV100)\\b", RegexOption.IGNORE_CASE)
+    val primaryKeys = listOf("camera", "lens", "iso", "shutter", "wb", "white_balance", "focus", "ev", "fps", "playback", "fps_playback", "interval", "duration", "speed")
+
+    fun usefulNote(raw: String): String? {
+        val text = raw.trim().replace("Valores orientativos, capacidades sin confirmar.", "")
+            .replace("Valores orientativos, capacidades sin confirmar", "").trim()
+        if (text.isBlank() || technicalPattern.containsMatchIn(text)) return null
+        if (text.startsWith("Valores orientativos", true) || text.startsWith("La referencia una referencia", true) ||
+            text.startsWith("Sin valores de cámara verificados", true) || text.startsWith("Usar únicamente controles presentes", true) ||
+            text.startsWith("Si se usa otra cámara compatible", true) ||
+            text.startsWith("No mezcles valores de configuraciones distintas", true) ||
+            text.startsWith("Solo con medición y luz controlada; ND si necesario.", true) ||
+            text.startsWith("Referencia f/", true) || text.startsWith("Apertura de referencia", true)) return null
+        return text
+    }
+
+    fun recommendations(guide: ManualGuideV2?, profile: PhotoProfile, variant: CaptureVariant?): List<String> =
+        (listOfNotNull(guide?.adjustment) + profile.adaptationRules + profile.recommendedConditions +
+            listOfNotNull(variant?.caution) + profile.warnings)
+            .mapNotNull(::usefulNote)
+            .filterNot { isCriticalSafety(it) }
+            .distinctBy { it.lowercase(Locale.ROOT).trimEnd('.') }
+
+    fun isCriticalSafety(text: String): Boolean {
+        val normalized = text.lowercase(Locale.ROOT)
+        return ("solar" in normalized || "sol " in normalized || "sol." in normalized) &&
+            listOf("filtro", "ocular", "óptica", "directamente", "apunt", "certificado").any { it in normalized }
+    }
+
+    fun safetyNotes(profile: PhotoProfile, variant: CaptureVariant?): List<String> =
+        (profile.warnings + listOfNotNull(variant?.caution))
+            .filter { isCriticalSafety(it) || (!profile.isFactory && it in profile.warnings) }
+            .filter(String::isNotBlank).distinct()
+}
 
 /** Manual-only presentation of existing editorial guidance; this never reads or changes camera controls. */
 internal object ManualProfileRecommendationResolver {
@@ -284,81 +333,113 @@ internal fun ManualProfileQuickSummary(profile: PhotoProfile) {
 
 /** Keeps the selected profile's useful information inline in either catalog host. */
 @Composable
-internal fun ManualProfileInlineDetails(profile: PhotoProfile, state: CatalogUiState, compact: Boolean) {
+internal fun ManualProfileInlineDetails(profile: PhotoProfile, state: CatalogUiState, compact: Boolean, actions: @Composable () -> Unit = {}) {
     val guideCatalog by ManualGuideV2Store.guides.collectAsState()
     val guide = ManualGuideV2Store.sourceProfileId(profile)?.let(guideCatalog::get)
-    val primaryOrder = listOf("camera", "lens", "iso", "shutter", "wb", "white_balance", "focus", "ev", "fps", "playback", "fps_playback", "interval", "duration", "speed")
-    val primaryRows = guide?.primary.orEmpty()
+    val selectedVariant = profile.selectedVariant(state.variantId(profile.id))
+    val displayed = selectedVariant?.parameters ?: profile.parameters
+    val primaryRows = remember(guide) { guide?.primary.orEmpty()
         .filter { it.label.isNotBlank() && it.recommendation.isNotBlank() }
-        .sortedWith(compareBy<ManualGuideV2Row>({ primaryOrder.indexOf(it.key.lowercase()).let { i -> if (i < 0) Int.MAX_VALUE else i } }, { it.key }))
-    val advancedRows = guide?.advanced.orEmpty().filter { it.label.isNotBlank() && it.recommendation.isNotBlank() }
-    val manufacturerRows = guide?.manufacturerOptions.orEmpty().filter { it.label.isNotBlank() && it.recommendation.isNotBlank() }
-    val representedParameterKeys = (primaryRows + advancedRows + manufacturerRows)
-        .flatMap { it.profileParameterKeys() }
-        .toSet()
-    val remainingParameters = profile.parameters.filter { it.key !in representedParameterKeys }
-    val displayedPrimaryRows = primaryRows.map { it.resolveFromProfile(profile) }
-    val displayedAdvancedRows = advancedRows.map { it.resolveFromProfile(profile) }
+        .sortedBy { GuidePresentation.primaryKeys.indexOf(it.key.lowercase()).let { i -> if (i < 0) Int.MAX_VALUE else i } } }
+    val primaryKeys = remember(primaryRows) { primaryRows.flatMap { it.parameterReference?.let(::setOf) ?: it.profileParameterKeys() }.toSet() }
+    val primaryParameters = remember(displayed, primaryKeys, primaryRows) { displayed.filter { it.key in primaryKeys ||
+        (primaryRows.isEmpty() && it.key in setOf(ProfileParameterKeys.ISO, ProfileParameterKeys.SHUTTER_SPEED,
+            ProfileParameterKeys.WHITE_BALANCE, ProfileParameterKeys.FOCUS_MODE, ProfileParameterKeys.EXPOSURE_COMPENSATION,
+            ProfileParameterKeys.CAPTURE_FPS, ProfileParameterKeys.TIME_LAPSE_INTERVAL)) } }
+    val additional = remember(displayed, primaryParameters) {
+        val shownKeys = primaryParameters.map { it.key }.toSet()
+        displayed.filter { it.key !in shownKeys }
+    }
+    val notes = remember(guide, profile, selectedVariant) { GuidePresentation.recommendations(guide, profile, selectedVariant) }
+    val safety = remember(profile, selectedVariant) { GuidePresentation.safetyNotes(profile, selectedVariant) }
     Column(verticalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 8.dp)) {
-        Text(
-            profile.name,
-            style = if (compact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Text(
-            "${stringResource(R.string.profile_recommended_use)}: ${profile.intent.ifBlank { profile.description.ifBlank { stringResource(R.string.profile_recommended_use_fallback) } }}",
+        Text(profile.name, style = if (compact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+        actions()
+        Text("${stringResource(R.string.profile_recommended_use)}: ${profile.intent.ifBlank { profile.description }}",
             style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (displayedPrimaryRows.isNotEmpty()) GuideRows(displayedPrimaryRows, compact)
-        else profile.parameters.sortedBy { parameter -> primaryOrder.indexOf(parameter.key.substringAfterLast('.')).let { if (it < 0) Int.MAX_VALUE else it } }
-            .forEach { parameter -> InlineParameterRow(parameter, compact) }
-
-        val advancedCount = advancedRows.size + remainingParameters.size
-        InlineGuideDisclosure(state, profile, "advanced", stringResource(R.string.manual_guide_advanced), advancedCount, compact) {
-            if (displayedAdvancedRows.isNotEmpty()) GuideRows(displayedAdvancedRows, compact)
-            remainingParameters.forEach { InlineParameterRow(it, compact) }
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        safety.forEach { warning ->
+            Text(warning, style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
         }
-
-        val recommendationNotes = listOfNotNull(
-            guide?.objective?.takeIf(String::isNotBlank), guide?.adjustment?.takeIf(String::isNotBlank),
-            *profile.adaptationRules.filter(String::isNotBlank).toTypedArray(),
-        )
-        InlineGuideDisclosure(state, profile, "recommendations", stringResource(R.string.profile_recommendations), recommendationNotes.size, compact) {
-            recommendationNotes.forEach { InlineNote(it, compact) }
+        if ((profile.variants.any { it.solarFilterRequired } || profile.id == "factory.v1f-eclipse-solar-filtrado" ||
+                profile.derivedFromFactoryId == "factory.v1f-eclipse-solar-filtrado") && !state.solarFilterConfirmed(profile.id)) {
+            Text("No apuntes al Sol sin un filtro solar certificado adecuado para toda la óptica activa y protección ocular independiente.",
+                color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
+            TextButton(onClick = { state.confirmSolarFilter(profile.id, true) }) {
+                Text("Confirmo que el filtro solar certificado está instalado")
+            }
+            return@Column
         }
-
-        InlineGuideDisclosure(state, profile, "conditions", stringResource(R.string.profile_conditions), profile.recommendedConditions.size, compact) {
-            profile.recommendedConditions.filter(String::isNotBlank).forEach { InlineNote(it, compact) }
+        if (selectedVariant != null) {
+            var expanded by rememberSaveable(profile.id) { mutableStateOf(false) }
+            val appearance = LocalGlassAppearance.current
+            val shape = RoundedCornerShape(12.dp)
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    Modifier.fillMaxWidth().background(appearance.surface, shape)
+                        .border(1.dp, appearance.selectedBorder, shape)
+                        .clickable(role = Role.Button) { expanded = !expanded }
+                        .padding(horizontal = 12.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(selectedVariant.name, Modifier.weight(1f), color = appearance.text,
+                        style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                    Text(if (expanded) "▴" else "▾", color = appearance.accent)
+                }
+                AnimatedVisibility(visible = expanded, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        profile.variants.forEach { variant ->
+                            val active = variant.id == selectedVariant.id
+                            Row(
+                                Modifier.fillMaxWidth()
+                                    .background(if (active) appearance.accent.copy(alpha = .24f) else appearance.surface.copy(alpha = .65f), shape)
+                                    .border(1.dp, if (active) appearance.selectedBorder else appearance.border.copy(alpha = .45f), shape)
+                                    .semantics { selected = active; role = Role.RadioButton }
+                                    .clickable(role = Role.RadioButton) {
+                                        state.selectVariant(profile.id, variant.id)
+                                        expanded = false
+                                    }
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(variant.name, Modifier.weight(1f), color = appearance.text,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal)
+                                if (active) Text("✓", color = appearance.accent)
+                            }
+                        }
+                    }
+                }
+            }
         }
-
-        val equipmentNotes = listOfNotNull(profile.tripodRecommendation, displayableLensRecommendation(profile)) + profile.accessories.mapNotNull { accessory ->
-            listOfNotNull(accessory.name, accessory.brand, accessory.model, accessory.statedMagnification, accessory.workingDistance,
-                accessory.recommendedPhoneLens.takeIf(String::isNotBlank)?.let { recommendedLensDisplay(it) },
-                accessory.observations, accessory.calibrationNotes)
-                .filter { it.isNotBlank() }.joinToString(" · ").takeIf { it.isNotBlank() }
+        if (primaryParameters.isNotEmpty()) primaryParameters.forEach { InlineParameterRow(it, compact) }
+        // Camera preference has no structured parameter in some profiles.
+        primaryRows.filter { it.key == "camera" && it.parameterReference == null }.forEach {
+            InlineParameterRowText(it.label, it.recommendation, compact)
         }
-        InlineGuideDisclosure(state, profile, "equipment", stringResource(R.string.profile_equipment), equipmentNotes.size, compact) {
-            equipmentNotes.forEach { InlineNote(it, compact) }
+        InlineGuideDisclosure(state, profile, "advanced", stringResource(R.string.manual_guide_advanced), additional.size, compact) {
+            additional.forEach { InlineParameterRow(it, compact) }
         }
-
-        val descriptionNotes = listOf(profile.description).filter(String::isNotBlank) + profile.tags
-        InlineGuideDisclosure(state, profile, "description", stringResource(R.string.profile_description), descriptionNotes.size, compact) {
-            descriptionNotes.forEach { InlineNote(it, compact) }
+        val manufacturer = guide?.manufacturerOptions.orEmpty().filter { it.label.isNotBlank() && it.recommendation.isNotBlank() }
+        InlineGuideDisclosure(state, profile, "manufacturer", stringResource(R.string.manual_guide_manufacturer), manufacturer.size, compact) {
+            manufacturer.forEach { InlineParameterRowText(it.label, it.recommendation, compact) }
         }
-
-        InlineGuideDisclosure(state, profile, "manufacturer", stringResource(R.string.manual_guide_manufacturer), manufacturerRows.size, compact) {
-            GuideRows(manufacturerRows, compact)
-        }
-
-        val extraNotes = listOfNotNull(guide?.compatibilityNote, guide?.cameraVariantsNote) + profile.warnings.filter(String::isNotBlank)
-        InlineGuideDisclosure(state, profile, "additional", stringResource(R.string.profile_additional_information), extraNotes.size, compact) {
-            extraNotes.forEach { InlineNote(it, compact) }
+        InlineGuideDisclosure(state, profile, "recommendations", stringResource(R.string.profile_recommendations), notes.size, compact) {
+            notes.forEach { InlineNote(it, compact) }
         }
     }
 }
 
+@Composable
+private fun InlineParameterRowText(label: String, value: String, compact: Boolean) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Text(label, style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+        Text(value, style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
 /** Canonical stored parameter keys already represented by an editorial guide row. */
 internal fun ManualGuideV2Row.profileParameterKeys(): Set<String> = when (key.lowercase()) {
     "lens" -> setOf(ProfileParameterKeys.LENS)
@@ -384,8 +465,8 @@ internal fun ManualGuideV2Row.profileParameterKeys(): Set<String> = when (key.lo
 }
 
 @Composable
-private fun ManualGuideV2Row.resolveFromProfile(profile: PhotoProfile): ManualGuideV2Row {
-    val keys = parameterReference?.let(::setOf) ?: if (!profile.isFactory) profileParameterKeys() else emptySet()
+internal fun ManualGuideV2Row.resolveFromProfile(profile: PhotoProfile, useSelectedVariant: Boolean = false): ManualGuideV2Row {
+    val keys = parameterReference?.let(::setOf) ?: if (!profile.isFactory || useSelectedVariant) profileParameterKeys() else emptySet()
     val stored = keys.firstNotNullOfOrNull { key -> profile.parameters.firstOrNull { it.key == key } }
     return if (stored == null) this else copy(recommendation = parameterDisplay(stored))
 }
@@ -477,27 +558,18 @@ private fun ManualGuideV2Content(profile: PhotoProfile, guide: ManualGuideV2, co
 private fun GuideRows(rows: List<ManualGuideV2Row>, compact: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(if (compact) 3.dp else 7.dp)) {
         rows.forEach { row ->
-            val alternativeLabel = stringResource(R.string.manual_guide_alternative)
-            val qualifier = listOfNotNull(
-                row.condition.takeIf(String::isNotBlank),
-                row.fallback.takeIf(String::isNotBlank)?.let { "$alternativeLabel $it" },
-            ).joinToString(" · ")
-            val spokenSummary = listOfNotNull(
-                row.label,
-                row.recommendation,
-                qualifier.takeIf(String::isNotBlank),
-            ).joinToString(". ")
-            // Keep each visible label, recommendation, and qualifier together in the
-            // accessibility tree so screen readers can announce the complete setting.
+            val value = GuidePresentation.usefulNote(row.recommendation)
+                ?: if (row.key == "shutter") stringResource(R.string.parameter_shutter) else null
+            if (value == null) return@forEach
+            val spokenSummary = "${row.label}. $value"
             Column(
                 Modifier.semantics(mergeDescendants = true) { contentDescription = spokenSummary },
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                     Text(row.label, style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                    Text(row.recommendation, style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(value, style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (qualifier.isNotBlank()) Text(qualifier, style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

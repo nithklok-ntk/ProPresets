@@ -46,13 +46,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
@@ -81,28 +84,32 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 
 internal object V21Glass {
-    val background = Color(0xFF030810)
-    val text = Color(0xFFEAF5FF)
-    val muted = Color(0xFFC4CDD7)
-    val edge = Color(0x668ACBFA)
+    val background: Color @Composable get() = LocalGlassAppearance.current.background
+    val text: Color @Composable get() = LocalGlassAppearance.current.text
+    val muted: Color @Composable get() = LocalGlassAppearance.current.muted
+    val edge: Color @Composable get() = if (LocalGlassAppearance.current.id == "original") Color(0x668ACBFA) else LocalGlassAppearance.current.border.copy(alpha = .55f)
     val glass = Brush.linearGradient(
         listOf(Color(0x249DD9FF), Color(0x2016354C), Color(0x195CA8DC)),
     )
-    val modeSurface = Color(0x5512334C)
-    val filterSelected = Brush.linearGradient(listOf(Color(0xFFD9F3FF), Color(0xFF63B5E7)))
-    val allInactive = Color(0xFF8ED9FF)
-    val navSurface = Color(0xED071625)
-    val navEdge = Color(0x6662B7EF)
-    val navActive = Color(0x441E7EAF)
-    val navText = Color(0xFFBDEEFF)
+    val modeSurface: Color @Composable get() = LocalGlassAppearance.current.surface.copy(alpha = .55f)
+    val filterSelected: Brush @Composable get() = Brush.linearGradient(listOf(
+        LocalGlassAppearance.current.surface,
+        lerp(LocalGlassAppearance.current.accent, LocalGlassAppearance.current.background, .45f),
+    ))
+    val allInactive: Color @Composable get() = LocalGlassAppearance.current.accent
+    val navSurface: Color @Composable get() = LocalGlassAppearance.current.background.copy(alpha = .93f)
+    val navEdge: Color @Composable get() = LocalGlassAppearance.current.border.copy(alpha = .4f)
+    val navActive: Color @Composable get() = LocalGlassAppearance.current.accent.copy(alpha = .27f)
+    val navText: Color @Composable get() = LocalGlassAppearance.current.text
     val card = Color(0x18DBE7FA)
     val cardActive = Color(0x20E3EDFA)
     val cardEdge = Color(0x2CFFFFFF)
     val cardActiveEdge = Color(0x87FFFFFF)
-    val cyan = Color(0xFF8EE6FF)
+    val cyan: Color @Composable get() = LocalGlassAppearance.current.accent
 
-    fun pageBrush(width: Float, height: Float): Brush = Brush.linearGradient(
-        colors = listOf(Color(0xFF071522), Color(0xFF030910), Color(0xFF07131F)),
+    fun pageBrush(width: Float, height: Float, appearance: GlassAppearance): Brush = Brush.linearGradient(
+        colors = if (appearance.id == "original") listOf(Color(0xFF071522), Color(0xFF030910), Color(0xFF07131F))
+            else listOf(appearance.surface, appearance.background, appearance.background),
         start = androidx.compose.ui.geometry.Offset(0f, 0f),
         end = androidx.compose.ui.geometry.Offset(width * 0.45f, height),
     )
@@ -110,54 +117,67 @@ internal object V21Glass {
 
 @Composable
 internal fun V21Backdrop(content: @Composable () -> Unit) {
+    val appearance = LocalGlassAppearance.current
     Box(Modifier.fillMaxSize().background(V21Glass.background)) {
-        Canvas(Modifier.fillMaxSize()) {
-            drawRect(V21Glass.pageBrush(size.width, size.height))
-            drawRect(
-                Brush.radialGradient(
-                    listOf(Color(0x8817405A), Color.Transparent),
+        Box(Modifier.fillMaxSize().drawWithCache {
+            val page = V21Glass.pageBrush(size.width, size.height, appearance)
+            val top = Brush.radialGradient(
+                    listOf(if (appearance.id == "original") Color(0x8817405A) else appearance.accent.copy(alpha = .35f), Color.Transparent),
                     center = Offset(size.width * 0.5f, size.height * 0.1f),
                     radius = size.maxDimension * 0.56f,
-                ),
-            )
-            drawRect(
-                Brush.radialGradient(
-                    listOf(Color(0x660D3655), Color.Transparent),
+                )
+            val side = Brush.radialGradient(
+                    listOf(if (appearance.id == "original") Color(0x660D3655) else appearance.surface, Color.Transparent),
                     center = Offset(size.width, size.height * 0.48f),
                     radius = size.maxDimension * 0.52f,
-                ),
-            )
-            drawRect(
-                Brush.radialGradient(
-                    listOf(Color(0x55164766), Color.Transparent),
+                )
+            val bottom = Brush.radialGradient(
+                    listOf(if (appearance.id == "original") Color(0x55164766) else appearance.accent.copy(alpha = .18f), Color.Transparent),
                     center = Offset(0f, size.height * 0.8f),
                     radius = size.maxDimension * 0.48f,
-                ),
-            )
-        }
+                )
+            onDrawBehind { drawRect(page); drawRect(top); drawRect(side); drawRect(bottom) }
+        })
         content()
     }
 }
 
 @Composable
-internal fun V21BrandHeader(onOpenCamera: () -> Unit, modifier: Modifier = Modifier, actionLabel: Int? = null) {
+internal fun V21BrandHeader(onOpenCamera: () -> Unit, modifier: Modifier = Modifier, actionLabel: Int? = null, compact: Boolean = false) {
     val narrowViewport = LocalConfiguration.current.screenWidthDp <= 350
-    Box(modifier.fillMaxWidth()) {
-      val logoSize = if (narrowViewport) 54.dp else 66.dp
+    val scaledText = LocalDensity.current.fontScale >= 1.35f
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+      val largeText = !compact && (scaledText || maxWidth < 340.dp)
+      val logoSize = if (compact) 36.dp else if (narrowViewport) 54.dp else 66.dp
       Surface(
           modifier = Modifier.fillMaxWidth(),
           shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
           color = Color.Transparent,
-          border = BorderStroke(1.dp, Color(0x3383C9F3)),
+          border = BorderStroke(1.dp, LocalGlassAppearance.current.border.copy(alpha = .3f)),
           shadowElevation = 8.dp,
       ) {
-        Row(
+        val action: @Composable () -> Unit = {
+            Surface(
+                onClick = onOpenCamera,
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(11.dp),
+                color = Color.Transparent,
+                contentColor = V21Glass.text,
+                border = BorderStroke(1.dp, LocalGlassAppearance.current.border.copy(alpha = .5f)),
+            ) {
+                Text(stringResource(actionLabel ?: R.string.camera_open), Modifier.padding(horizontal = if (compact) 5.dp else 9.dp, vertical = if (compact) 4.dp else 7.dp), fontSize = if (compact) 11.sp else 12.sp)
+            }
+        }
+        Column(
             Modifier.fillMaxWidth()
-                .background(Brush.linearGradient(listOf(Color(0xFF030A13), Color(0xFF071522), Color(0xFF0A2134))))
-                .padding(horizontal = 9.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                .background(Brush.linearGradient(
+                    if (LocalGlassAppearance.current.id == "original") listOf(Color(0xFF030A13), Color(0xFF071522), Color(0xFF0A2134))
+                    else listOf(LocalGlassAppearance.current.background, LocalGlassAppearance.current.surface),
+                ))
+                .padding(horizontal = if (compact) 6.dp else 9.dp, vertical = if (compact) 4.dp else 8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
+          Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             androidx.compose.foundation.Image(
                 painter = androidx.compose.ui.res.painterResource(R.drawable.pro_presets_logo),
                 contentDescription = stringResource(R.string.brand_name),
@@ -165,18 +185,14 @@ internal fun V21BrandHeader(onOpenCamera: () -> Unit, modifier: Modifier = Modif
                 contentScale = ContentScale.Fit,
             )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(R.string.app_name), color = Color(0xFFD6EAFF), fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(stringResource(R.string.home_tagline), color = V21Glass.muted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(if (compact) R.string.brand_name else R.string.app_name), color = V21Glass.text, fontSize = if (compact) 14.sp else 20.sp, fontWeight = FontWeight.Bold,
+                maxLines = if (compact && scaledText) 2 else if (largeText) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis)
+                if (!compact) Text(stringResource(R.string.home_tagline), color = V21Glass.muted, fontSize = 11.sp,
+                    maxLines = if (largeText) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis)
             }
-            Surface(
-                onClick = onOpenCamera,
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(11.dp),
-                color = Color.Transparent,
-                contentColor = V21Glass.text,
-                border = BorderStroke(1.dp, Color(0x558ACBFA)),
-            ) {
-                Text(stringResource(actionLabel ?: R.string.camera_open), Modifier.padding(horizontal = 9.dp, vertical = 7.dp), fontSize = 12.sp, maxLines = 1, softWrap = false)
-            }
+            if (!largeText) action()
+          }
+          if (largeText) action()
         }
       }
     }
@@ -208,7 +224,7 @@ internal fun V21BottomBar(
             options.forEach { option ->
                 val selected = option.key == selectedKey
                 Column(
-                    Modifier.weight(1f).heightIn(min = 48.dp)
+                    Modifier.weight(if (LocalDensity.current.fontScale >= 1.35f && option.label.length >= 10) 1.4f else 1f).heightIn(min = 48.dp)
                         .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
                         .then(if (selected) Modifier.background(V21Glass.navActive) else Modifier)
                         .semantics {
@@ -227,7 +243,7 @@ internal fun V21BottomBar(
                         color = if (selected) V21Glass.navText else V21Glass.muted,
                         fontSize = 10.sp,
                         textAlign = TextAlign.Center,
-                        maxLines = 2,
+                        maxLines = if (LocalDensity.current.fontScale >= 1.35f) Int.MAX_VALUE else 2,
                         softWrap = true,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -241,8 +257,14 @@ internal data class V21ModeOption(val label: String, val selected: Boolean, val 
 
 @Composable
 internal fun V21ModeSelector(options: List<V21ModeOption>, modifier: Modifier = Modifier) {
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+      if ((LocalDensity.current.fontScale >= 1.35f || maxWidth < 350.dp) && options.size > 2) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            options.chunked(2).forEach { row -> V21ModeSelector(row) }
+        }
+      } else {
     Row(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .clip(androidx.compose.foundation.shape.RoundedCornerShape(11.dp))
             .background(V21Glass.modeSurface)
@@ -258,8 +280,12 @@ internal fun V21ModeSelector(options: List<V21ModeOption>, modifier: Modifier = 
                     .heightIn(min = 34.dp)
                     .clip(shape)
                     .then(if (option.selected) Modifier.background(
-                        Brush.linearGradient(listOf(Color(0xFFE5F5FF), Color(0xFF91C8E9), Color(0xFF429BD0), Color(0xFF9CE4FF))),
+                        Brush.linearGradient(listOf(
+                            LocalGlassAppearance.current.surface,
+                            lerp(LocalGlassAppearance.current.accent, Color.Black, .45f),
+                        )),
                     ) else Modifier)
+                    .then(if (option.selected) Modifier.border(1.dp, LocalGlassAppearance.current.selectedBorder, shape) else Modifier)
                     .clickable(onClick = option.onSelect)
                     .semantics {
                         contentDescription = option.label
@@ -275,12 +301,14 @@ internal fun V21ModeSelector(options: List<V21ModeOption>, modifier: Modifier = 
                     fontSize = 11.sp,
                     fontWeight = if (option.selected) FontWeight.Bold else FontWeight.Medium,
                     textAlign = TextAlign.Center,
-                    maxLines = 2,
+                    maxLines = if (LocalDensity.current.fontScale >= 1.35f) Int.MAX_VALUE else 2,
                     softWrap = true,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
         }
+    }
+      }
     }
 }
 
@@ -305,13 +333,14 @@ internal fun V21FilterWheel(
     var programmaticScroll by remember(state) { mutableStateOf(false) }
     val latestOptions = rememberUpdatedState(options)
     val latestOnSelect = rememberUpdatedState(onSelect)
-    val centered by remember(state, keys) {
+    val centeredItem by remember(state, keys) {
         derivedStateOf {
             val info = state.layoutInfo
             val center = (info.viewportStartOffset + info.viewportEndOffset) / 2
             info.visibleItemsInfo.minByOrNull { abs(it.offset + it.size / 2 - center) }
         }
     }
+    val centered = centeredItem?.index
 
     LaunchedEffect(keys, selectedKey, virtualCount) {
         val logical = keys.indexOf(selectedKey).coerceAtLeast(0)
@@ -326,7 +355,7 @@ internal fun V21FilterWheel(
                     state.scrollToItem(target)
                     centerLazyItem(state, target, animated = false)
                     val centeredOnTarget = withTimeoutOrNull(750) {
-                        snapshotFlow { centered?.index }.first { it == target }
+                        snapshotFlow { centered }.first { it == target }
                     } != null
                     if (centeredOnTarget) break
                 }
@@ -338,7 +367,7 @@ internal fun V21FilterWheel(
     LaunchedEffect(state, virtualCount, keys) {
         var observedUserScroll = false
         var lastDispatchedKey: String? = null
-        snapshotFlow { state.isScrollInProgress to centered?.index }
+        snapshotFlow { state.isScrollInProgress to centered }
             .distinctUntilChanged()
             .collect { (scrolling, index) ->
                 if (scrolling) {
@@ -350,10 +379,10 @@ internal fun V21FilterWheel(
                     ) {
                         // Snap flings may remain active well after the centered option
                         // has stopped changing. Apply the stable center promptly so the
-                        // dependent catalog and subcategory wheel do not lag behind it.
+                        // The dependent catalog and subcategory wheel do not lag behind it.
                         delay(120)
                         if (observedUserScroll && !programmaticScroll && state.isScrollInProgress &&
-                            centered?.index == candidateIndex
+                            centered == candidateIndex
                         ) {
                             latestOnSelect.value(candidateKey)
                             lastDispatchedKey = candidateKey
@@ -380,7 +409,7 @@ internal fun V21FilterWheel(
             }
     }
 
-    val selectedOption = options.getOrNull((centered?.index ?: initialIndex) % keys.size) ?: options.first()
+    val selectedOption = options.getOrNull((centered ?: initialIndex) % keys.size) ?: options.first()
     BoxWithConstraints(
         modifier.fillMaxWidth().height(48.dp).semantics {
             accessibilityLabel?.let { contentDescription = "$it: ${selectedOption.label}" }
@@ -398,7 +427,7 @@ internal fun V21FilterWheel(
         ) {
             items(count = virtualCount, key = { virtual -> "$virtual:${keys[virtual % keys.size]}" }) { virtualIndex ->
                 val option = options[virtualIndex % options.size]
-                val isActive = centered?.index == virtualIndex
+                val isActive = centered == virtualIndex
                 val selectOption = {
                     // selectedKey drives the canonical recenter effect above. Starting a
                     // second scroll here races that effect and can leave the wheel on a
@@ -422,9 +451,9 @@ internal fun V21FilterWheel(
                             BorderStroke(
                             if (isActive || option.isAll) 1.dp else 0.7.dp,
                             when {
-                                isActive -> Color(0xFFA9E8FF)
+                                isActive -> LocalGlassAppearance.current.selectedBorder
                                 option.isAll -> V21Glass.allInactive
-                                else -> Color(0x556BA9D3)
+                                else -> LocalGlassAppearance.current.border.copy(alpha = .45f)
                             },
                             ),
                             shape,
@@ -442,7 +471,7 @@ internal fun V21FilterWheel(
                     Text(
                         if (option.isAll) "✦  ${option.label}" else option.label,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp),
-                        color = if (isActive) Color.White else if (option.isAll) Color(0xFFD5F3FF) else V21Glass.text,
+                        color = if (isActive) LocalGlassAppearance.current.text else if (option.isAll) LocalGlassAppearance.current.accent else V21Glass.text,
                         fontSize = 11.sp,
                         fontWeight = if (option.isAll || isActive) FontWeight.Bold else FontWeight.Normal,
                         maxLines = 1,
@@ -497,16 +526,21 @@ internal fun V21ProfileCoverflow(
     val density = LocalDensity.current.density
     val currentDensity = LocalDensity.current
     val textMeasurer = rememberTextMeasurer()
+    val resources = LocalResources.current
+    // Filters replace the visible profile list frequently. Reuse exact measurements for
+    // unchanged labels instead of measuring the entire result again on the UI thread.
+    val textHeightCache = remember(textMeasurer, currentDensity) { mutableMapOf<Triple<String, String, Int>, androidx.compose.ui.unit.Dp>() }
     val scope = rememberCoroutineScope()
     var userScrollArmed by remember(state, ids) { mutableStateOf(false) }
     val viewportWidth = LocalConfiguration.current.screenWidthDp.dp
-    val centerIndex by remember(state, ids) {
+    val centerItem by remember(state, ids) {
         derivedStateOf {
             val layout = state.layoutInfo
             val center = (layout.viewportStartOffset + layout.viewportEndOffset) / 2
-            layout.visibleItemsInfo.minByOrNull { abs(it.offset + it.size / 2 - center) }?.index
+            layout.visibleItemsInfo.minByOrNull { abs(it.offset + it.size / 2 - center) }
         }
     }
+    val centerIndex = centerItem?.index
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val narrow = viewportWidth <= 350.dp
         val width = when {
@@ -518,15 +552,16 @@ internal fun V21ProfileCoverflow(
         val artworkHeight = if (panel) 122.dp else if (narrow) 132.dp else 144.dp
         val baseCardHeight = if (panel) 190.dp else if (narrow) 205.dp else 218.dp
         val textWidthPx = with(currentDensity) { (width - 12.dp).roundToPx() }
-        val cardText = profiles.map { profile ->
+        val cardText = remember(profiles, subcategoryIds, resources) { profiles.map { profile ->
             val sourceId = ManualGuideV2Store.sourceProfileId(profile) ?: profile.id
             val subcategory = profile.subcategoryId ?: subcategoryIds[sourceId]
-            profile.name to (if (subcategory != null) subcategoryLabel(subcategory)
-                else stringResource(profile.mainCatalogCategory().label))
-        }
-        val requiredTextHeight = remember(cardText, textWidthPx, currentDensity.fontScale) {
+            profile.name to (if (subcategory != null) tagLabel(subcategory)?.let(resources::getString) ?: subcategory.replace('-', ' ').replace('_', ' ').trim().replaceFirstChar { it.titlecase() }
+                else resources.getString(profile.mainCatalogCategory().label))
+        } }
+        val requiredTextHeight = remember(cardText, textWidthPx, currentDensity.fontScale, textHeightCache) {
             var largest = 0.dp
             cardText.forEach { (name, subtitle) ->
+                val measured = textHeightCache.getOrPut(Triple(name, subtitle, textWidthPx)) {
                 val nameLayout = textMeasurer.measure(
                     name,
                     style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
@@ -537,8 +572,9 @@ internal fun V21ProfileCoverflow(
                     style = TextStyle(fontSize = 11.sp),
                     constraints = Constraints(maxWidth = textWidthPx),
                 )
-                val measured = with(currentDensity) {
+                with(currentDensity) {
                     nameLayout.size.height.toDp() + subtitleLayout.size.height.toDp()
+                }
                 }
                 if (measured > largest) largest = measured
             }
@@ -707,7 +743,7 @@ internal fun V21ProfileCoverflow(
                                 onClick = { onToggleComparison(profile.id) },
                                 modifier = Modifier.align(Alignment.BottomEnd).padding(3.dp),
                                 shape = androidx.compose.foundation.shape.RoundedCornerShape(9.dp),
-                                color = Color(0xCC071321),
+                                color = LocalGlassAppearance.current.background.copy(alpha = .8f),
                                 contentColor = V21Glass.text,
                                 border = BorderStroke(1.dp, V21Glass.edge),
                             ) {
@@ -723,7 +759,7 @@ internal fun V21ProfileCoverflow(
                         Surface(
                             modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
                             shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
-                            color = Color(0xD0071321),
+                            color = LocalGlassAppearance.current.background.copy(alpha = .82f),
                             contentColor = V21Glass.text,
                             border = BorderStroke(1.dp, V21Glass.edge),
                         ) {

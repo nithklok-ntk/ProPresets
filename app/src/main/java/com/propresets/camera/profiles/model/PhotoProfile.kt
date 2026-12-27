@@ -58,6 +58,43 @@ data class ProfileParameter(
     }
 }
 
+/** A complete advisory setting set. Values in different variants must not be combined implicitly. */
+data class CaptureVariant(
+    val id: String,
+    val name: String,
+    val condition: String,
+    val parameters: List<ProfileParameter>,
+    val caution: String = "",
+    val referenceAperture: Double? = null,
+    val referenceEv100: Double? = null,
+    val requiredNdStops: Double? = null,
+    val solarFilterRequired: Boolean = false,
+    val conditionsJson: String? = null,
+    val unknownPolicy: String? = null,
+    val executionPolicy: String = "DISPLAY_ONLY",
+    val capabilityStatus: String = "UNKNOWN",
+    val evidence: String? = null,
+) {
+    init {
+        require(id.isNotBlank() && name.isNotBlank())
+        require(parameters.map { it.key }.distinct().size == parameters.size)
+        require(executionPolicy == "DISPLAY_ONLY")
+    }
+}
+
+/** User edits invalidate calculated exposure references; safety requirements remain in force. */
+fun CaptureVariant.withEditedParameters(edited: List<ProfileParameter>): CaptureVariant =
+    if (parameters == edited) this else copy(
+        parameters = edited,
+        referenceAperture = null,
+        referenceEv100 = null,
+        requiredNdStops = null,
+        conditionsJson = null,
+        evidence = "USER_EDITED_NOT_PHYSICALLY_VERIFIED",
+        caution = "Valores personalizados. Comprueba luz, movimiento y capacidades de la cámara antes de capturar." +
+            if (solarFilterRequired) " Requiere filtro solar certificado confirmado." else "",
+    )
+
 /** Optional, user-entered optical or support accessory metadata. This is never auto-detected. */
 data class ProfileAccessory(
     val id: String,
@@ -87,6 +124,9 @@ object ProfileAccessoryTypes {
     const val LIGHTING = "lighting"
     const val CUSTOM = "custom"
 }
+
+/** Details whose decoder validates variant IDs when materialized. */
+internal interface DeferredCaptureVariants : List<CaptureVariant>
 
 data class PhotoProfile(
     val id: String,
@@ -121,9 +161,15 @@ data class PhotoProfile(
     val artworkOffsetY: Float = 0f,
     /** Optional user-editable catalog subcategory; factory profiles use the bundled guide mapping. */
     val subcategoryId: String? = null,
+    val variants: List<CaptureVariant> = emptyList(),
+    /** Factory/editor recommendation, independent of the user's last selection. */
+    val defaultVariantId: String? = null,
 ) {
     init {
         require(id.isNotBlank()) { "Profiles need a stable id." }
+        if (variants !is DeferredCaptureVariants) {
+            require(variants.map { it.id }.distinct().size == variants.size)
+        }
         require(name.isNotBlank()) { "Profiles need a name." }
         require(categoryId.isNotBlank()) { "Profiles need a category id." }
         require(description.isNotBlank()) { "Profiles need a description." }
@@ -163,6 +209,12 @@ data class PhotoProfile(
     }
 }
 
+fun PhotoProfile.recommendedVariant(): CaptureVariant? =
+    defaultVariantId?.let { id -> variants.firstOrNull { it.id == id } } ?: variants.firstOrNull()
+
+fun PhotoProfile.selectedVariant(savedId: String?): CaptureVariant? =
+    savedId?.let { id -> variants.firstOrNull { it.id == id } } ?: recommendedVariant()
+
 fun PhotoProfile.duplicateAsCustom(
     newId: String,
     newName: String,
@@ -181,7 +233,14 @@ fun PhotoProfile.duplicateAsCustom(
         isFavorite = false,
         createdAtEpochMillis = nowEpochMillis,
         updatedAtEpochMillis = nowEpochMillis,
+        variants = variants.map { it.copy(parameters = it.parameters.toList()) },
     )
+}
+
+/** Exposure-time conversion for a known aperture and ISO. No camera capabilities are inferred. */
+fun adjustedExposureSeconds(referenceSeconds: Double, referenceIso: Double, aperture: Double, iso: Double, referenceAperture: Double = 1.9): Double? {
+    if (listOf(referenceSeconds, referenceIso, aperture, iso, referenceAperture).any { !it.isFinite() || it <= 0 }) return null
+    return (referenceSeconds * (aperture / referenceAperture) * (aperture / referenceAperture) * referenceIso / iso).takeIf { it.isFinite() && it > 0 }
 }
 
 object ProfileCategoryIds {

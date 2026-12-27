@@ -1,0 +1,10 @@
+<resources>
+    <string name="theme_obsidiana">Obsidiana</string>
+    <string name="theme_cosmos">Cosmos</string>
+    <string name="theme_naturaleza">Naturaleza</string>
+    <string name="theme_golden">Golden</string>
+    <string name="theme_neon">Neón</string>
+    <string name="theme_cinema">Cinema</string>
+    <string name="theme_mono">Mono</string>
+    <string name="theme_adventure">Aventura</string>
+</resources>

@@ -9,9 +9,39 @@ import androidx.room.Upsert
 import com.propresets.camera.profiles.model.PhotoProfile
 import com.propresets.camera.profiles.model.ProfileVersion
 import kotlinx.coroutines.flow.Flow
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "catalog_revision")
+data class CatalogRevisionEntity(@PrimaryKey val id: Int = 1, val revision: Int, val digest: String)
 
 @Dao
 abstract class ProfileDao {
+    @Query("SELECT * FROM catalog_revision WHERE id = 1")
+    abstract suspend fun catalogRevision(): CatalogRevisionEntity?
+
+    @Upsert
+    protected abstract suspend fun writeCatalogRevision(revision: CatalogRevisionEntity)
+
+    @Transaction
+    open suspend fun updateFactoryCatalog(profiles: List<PhotoProfile>, revision: Int, digest: String): Int {
+        val previous = catalogRevision()
+        check(previous == null || revision >= previous.revision) { "Catalog downgrade is not supported." }
+        check(previous == null || revision != previous.revision || previous.digest == digest) {
+            "Catalog content changed without an editorial revision increment."
+        }
+        if (previous?.revision == revision && previous.digest == digest) return 0
+        profiles.forEach { profile ->
+            val existing = getProfileEntity(profile.id)
+            check(existing == null || existing.isFactory) { "Factory ID conflicts with a custom profile." }
+            check(existing == null || (existing.factoryVersion ?: 1) <= (profile.factoryVersion ?: 1)) {
+                "Factory profile revision would decrease."
+            }
+        }
+        val count = seedFactoryProfiles(profiles)
+        writeCatalogRevision(CatalogRevisionEntity(revision = revision, digest = digest))
+        return count
+    }
     @Transaction
     @Query(
         """SELECT * FROM photo_profiles
@@ -225,6 +255,7 @@ abstract class ProfileDao {
             previous.tripodRecommendation != next.tripodRecommendation || previous.lensRecommendation != next.lensRecommendation ||
             previous.adaptationRules != next.adaptationRules || previous.modality != next.modality ||
             previous.captureType != next.captureType || previous.tags != next.tags || previous.accessories != next.accessories ||
+            previous.variants != next.variants || previous.subcategoryId != next.subcategoryId ||
             previous.preferredCameraFacing != next.preferredCameraFacing || previous.requiredCameraFacing != next.requiredCameraFacing ||
             previous.compatibleCameraFacings != next.compatibleCameraFacings
         ) add(PROFILE_DETAILS_CHANGED)

@@ -5,18 +5,22 @@
 Pro Presets is a free, local, informational Android app for viewing recommendations while manually configuring the native camera. It does not control the camera or apply settings automatically.
 
 ## Download
-[Pro Presets 1.0.1 — GitHub Release](https://github.com/nithklok-ntk/ProPresets/releases/tag/v1.0.1) · [Download APK](https://github.com/nithklok-ntk/ProPresets/releases/download/v1.0.1/ProPresets-v1.0.1.apk)
+[Pro Presets 1.0.2 — GitHub Release](https://github.com/nithklok-ntk/ProPresets/releases/tag/v1.0.2) · [Download APK](https://github.com/nithklok-ntk/ProPresets/releases/download/v1.0.2/ProPresets-v1.0.2.apk)
 
-[Release notes in English](docs/releases/v1.0.1/RELEASE-NOTES.en.md) · [Notas de lanzamiento en español](docs/releases/v1.0.1/RELEASE-NOTES.es.md)
+[Release notes in English](docs/releases/v1.0.2/RELEASE-NOTES.en.md) · [Notas de lanzamiento en español](docs/releases/v1.0.2/RELEASE-NOTES.es.md)
 
-Android 12 or later (API 31+), target SDK 36. Package `com.propresets.camera`, version 1.0.1, code 91.
+Android 12 or later (API 31+), target SDK 36. Package `com.propresets.camera`, version 1.0.2, code 92.
 
-- APK SHA-256: D9AE86AFF7EFAF649194321DBFA92261BB98026D91C2F61499ECEEF6221CF4BE
+- APK SHA-256: 2A2EA5AE7EC3FA37DB3C4FE739D170C79AD1C9DC43873A024B751CDC11465E8F
 - Signing certificate SHA-256: 734E46DBDDE6F068AA6DCED006F214B5962E548270FD2EBB203530E448D2E4C5
 
 Keep Play Protect enabled and verify the checksum before installation.
 
 ## Features
+- 348 profiles and 1,570 configurations with reviewed defaults.
+- Nine appearances in the app and floating panel.
+- Multiple configurations for custom profiles and improved catalog persistence.
+- Informational interoperability contract for a future independent project.
 - 348 local profiles and images for photography, video, time-lapse, and slow motion.
 - Categories, subcategories, search, filters, favorites, and history.
 - Main and advanced recommendations with units and alternatives.
@@ -47,7 +51,7 @@ Native camera launch depends on Android and the device manufacturer. It was phys
 Requirements: JDK 17 and Android SDK Platform 36, Build Tools 36.0.0, and Platform Tools.
 
 ~~~powershell
-.\gradlew.bat :app:testManualDebugUnitTest
+.\gradlew.bat :app:testManualQaUnitTest
 .\gradlew.bat :app:lintManualRelease :app:assembleManualRelease
 ~~~
 

@@ -44,7 +44,10 @@ class CustomProfileEditingTest {
             assertEquals(100L, persisted.createdAtEpochMillis)
             assertEquals(200L, persisted.updatedAtEpochMillis)
 
-            val factoryAttempt = factory.copy(isFactory = false, factoryVersion = null, name = "Changed factory")
+            assertFalse(runCatching {
+                factory.copy(isFactory = false, factoryVersion = null, name = "Changed factory")
+            }.isSuccess)
+            val factoryAttempt = factory.copy(name = "Changed factory")
             assertFalse(runCatching { database.profileDao().saveCustomProfile(factoryAttempt) }.isSuccess)
             assertEquals(factory.name, requireNotNull(database.profileDao().getProfile(factory.id)).toDomain().name)
 

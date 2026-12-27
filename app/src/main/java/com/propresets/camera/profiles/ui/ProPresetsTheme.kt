@@ -7,6 +7,7 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
@@ -19,7 +20,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 /** Central palette for Pro Presets V1. Controls keep Material semantics and contrast. */
-enum class AppThemeMode { SYSTEM, DARK, LIGHT }
+enum class AppThemeMode { SYSTEM, DARK, LIGHT, OBSIDIANA, COSMOS, NATURALEZA, GOLDEN, NEON, CINEMA, MONO, ADVENTURE }
+
+internal fun AppThemeMode.appearanceId(): String = when (this) {
+    AppThemeMode.SYSTEM, AppThemeMode.DARK, AppThemeMode.LIGHT -> "original"
+    else -> name.lowercase()
+}
 
 private val ProPresetsDarkColors = darkColorScheme(
     primary = Color(0xFF8EE6FF),
@@ -103,16 +109,27 @@ private val ProPresetsShapes = Shapes(
 
 @Composable
 fun ProPresetsTheme(mode: AppThemeMode = AppThemeMode.DARK, content: @Composable () -> Unit) {
+    val appearance = glassAppearances.firstOrNull { it.id == mode.appearanceId() } ?: glassAppearances.first()
     val dark = when (mode) {
         AppThemeMode.SYSTEM -> isSystemInDarkTheme()
         AppThemeMode.DARK -> true
         AppThemeMode.LIGHT -> false
+        else -> true
     }
+    val colors = if (!dark) ProPresetsLightColors else ProPresetsDarkColors.copy(
+        background = appearance.background, surface = appearance.surface,
+        surfaceVariant = appearance.surface, primary = appearance.accent,
+        onPrimary = Color(0xFF080B10), onSurface = appearance.text,
+        onBackground = appearance.text, onSurfaceVariant = appearance.muted,
+        outline = appearance.border, primaryContainer = appearance.surface,
+    )
+    CompositionLocalProvider(LocalGlassAppearance provides appearance) {
     MaterialTheme(
-        colorScheme = if (dark) ProPresetsDarkColors else ProPresetsLightColors,
+        colorScheme = colors,
         shapes = ProPresetsShapes,
         content = content,
     )
+    }
 }
 
 @Composable
@@ -122,7 +139,8 @@ internal fun GlassCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(20.dp)
-    val borderColor = if (selected) Color(0xFF8EE6FF) else Color(0x668ACBFA)
+    val appearance = LocalGlassAppearance.current
+    val borderColor = if (selected) appearance.selectedBorder else appearance.border.copy(alpha = .55f)
     Surface(
         modifier = modifier,
         shape = shape,
@@ -136,9 +154,9 @@ internal fun GlassCard(
             modifier = Modifier.fillMaxWidth().background(
                 Brush.linearGradient(
                     listOf(
-                        Color(0x249DD9FF),
-                        Color(0x2016354C),
-                        Color(0x195CA8DC),
+                        appearance.accent.copy(alpha = .14f),
+                        appearance.surface.copy(alpha = .13f),
+                        appearance.accent.copy(alpha = .09f),
                     ),
                 ),
             ),
@@ -155,10 +173,11 @@ internal fun GlassCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(20.dp)
+    val appearance = LocalGlassAppearance.current
     val borderColor = if (selected) {
-        Color(0xFF8EE6FF)
+        appearance.selectedBorder
     } else {
-        Color(0x668ACBFA)
+        appearance.border.copy(alpha = .55f)
     }
     Surface(
         onClick = onClick,
@@ -174,9 +193,9 @@ internal fun GlassCard(
             modifier = Modifier.fillMaxWidth().background(
                 Brush.linearGradient(
                     listOf(
-                        Color(0x249DD9FF),
-                        Color(0x2016354C),
-                        Color(0x195CA8DC),
+                        appearance.accent.copy(alpha = .14f),
+                        appearance.surface.copy(alpha = .13f),
+                        appearance.accent.copy(alpha = .09f),
                     ),
                 ),
             ),

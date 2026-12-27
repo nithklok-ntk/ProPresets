@@ -1,5 +1,7 @@
 package com.propresets.camera.profiles.ui
 
+import androidx.compose.ui.text.style.TextOverflow
+
 import androidx.compose.foundation.Image
 
 import androidx.compose.foundation.background
@@ -118,13 +120,12 @@ fun FloatingProfilePanel(
     val context = LocalContext.current
     val overlayPreferences = remember(context) { context.getSharedPreferences("manual_floating_menu", 0) }
     val profilePreferences = remember(context) { context.getSharedPreferences("profile_quality_preferences", 0) }
+    val sharedCatalogState = (context.applicationContext as com.propresets.camera.ProPresetsApplication).catalogUiState
     var recentIds by rememberSaveable(context) {
         mutableStateOf(profilePreferences.getString(RECENT_PROFILES_KEY, "").orEmpty().split('|').filter(String::isNotBlank).distinct())
     }
-    val profiles by produceState(initialValue = emptyList(), repository) {
-        repository.ensureFactoryProfiles()
-        repository.observeProfiles().collect { value = it }
-    }
+    val application = context.applicationContext as com.propresets.camera.ProPresetsApplication
+    val profiles by application.catalogProfiles.collectAsState()
     val requestId = initialContext?.requestId.orEmpty()
     var modeName by rememberSaveable(requestId) { mutableStateOf(initialContext?.modeId ?: FloatingMode.PHOTO.name) }
     var query by rememberSaveable(requestId) { mutableStateOf(initialContext?.filters?.query.orEmpty()) }
@@ -160,7 +161,7 @@ fun FloatingProfilePanel(
         key1 = profiles,
         key2 = subcategoryIds,
     ) {
-        value = withContext(Dispatchers.Default) { indexCatalogProfiles(profiles, subcategoryIds) }
+        value = withContext(Dispatchers.Default) { SharedCatalogIndex.get(profiles, subcategoryIds) }
     }
     val categories = remember(modeFacingProfiles) { catalogMainCategoriesFor(modeFacingProfiles) }
     LaunchedEffect(categories, profiles.isNotEmpty()) {
@@ -215,7 +216,7 @@ fun FloatingProfilePanel(
     val latestWidthScale = rememberUpdatedState(widthScale)
     val latestHeightScale = rememberUpdatedState(heightScale)
     CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * scale)) {
-    ProPresetsTheme(mode = AppThemeMode.DARK) {
+    ProPresetsTheme(mode = sharedCatalogState.themeMode) {
         Surface(
             modifier = Modifier.width(panelWidth * widthScale),
             shape = RoundedCornerShape(17.dp),
@@ -227,7 +228,7 @@ fun FloatingProfilePanel(
         ) {
             Box(
                 Modifier
-                    .background(Brush.linearGradient(listOf(Color(0xF217354E), Color(0xEF0B2032), Color(0xF5050E19)))),
+                    .background(Brush.linearGradient(listOf(LocalGlassAppearance.current.surface, LocalGlassAppearance.current.background))),
             ) {
                 Column(
                     Modifier
@@ -311,6 +312,7 @@ fun FloatingProfilePanel(
                         comparisonOpen -> ProfileComparisonScreen(
                             profiles = comparisonProfileIds.take(2).mapNotNull { id -> profiles.firstOrNull { it.id == id } },
                             allProfiles = profiles,
+                            catalogUiState = sharedCatalogState,
                             onReplaceProfile = { slot, profileId ->
                                 val next = comparisonProfileIds.toMutableList()
                                 if (slot in next.indices && profileId !in next.filterIndexed { index, _ -> index != slot }) {
@@ -485,7 +487,7 @@ fun FloatingProfilePanel(
                                 }
                             },
                         shape = RoundedCornerShape(12.dp),
-                        color = Color(0xCC12314A),
+                        color = LocalGlassAppearance.current.surface.copy(alpha = .8f),
                         border = androidx.compose.foundation.BorderStroke(1.dp, V21Glass.edge),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -526,7 +528,7 @@ fun FloatingProfileOverlay(
         onMinimizedChange(true)
     }
     if (minimized) {
-        ProPresetsTheme(mode = AppThemeMode.DARK) {
+        ProPresetsTheme(mode = (LocalContext.current.applicationContext as com.propresets.camera.ProPresetsApplication).catalogUiState.themeMode) {
             Surface(
                 onClick = { minimized = false; onMinimizedChange(false) },
                 modifier = Modifier.size(64.dp).pointerInput(dragLocked) {
@@ -660,7 +662,7 @@ internal fun UnifiedFloatingCatalog(
         border = androidx.compose.foundation.BorderStroke(1.dp, V21Glass.edge),
         shadowElevation = 12.dp,
     ) {
-        Box(Modifier.background(Brush.linearGradient(listOf(Color(0xF217354E), Color(0xEF0B2032), Color(0xF5050E19))))) {
+        Box(Modifier.background(Brush.linearGradient(listOf(LocalGlassAppearance.current.surface, LocalGlassAppearance.current.background)))) {
             Column(Modifier.fillMaxSize()) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Image(
@@ -668,7 +670,14 @@ internal fun UnifiedFloatingCatalog(
                         contentDescription = stringResource(R.string.brand_name),
                         modifier = Modifier.padding(start = 8.dp).size(34.dp), contentScale = ContentScale.Fit,
                     )
-                    Spacer(Modifier.weight(1f))
+                    Text(
+                        stringResource(R.string.brand_name),
+                        modifier = Modifier.weight(1f).padding(start = 6.dp),
+                        color = LocalGlassAppearance.current.text,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                     IconButton(onClick = { settingsExpanded = !settingsExpanded }) { Text("⚙") }
                     IconButton(onClick = { panelMode = FloatingPanelTransitions.apply(panelMode, FloatingPanelAction.MINIMIZE); onWindowCollapsedChange(true) }) { Text("−") }
                     Box(Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).pointerInput(locked) {
@@ -681,7 +690,7 @@ internal fun UnifiedFloatingCatalog(
                     Surface(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
                         shape = RoundedCornerShape(8.dp),
-                        color = Color(0xFF26394A),
+                        color = LocalGlassAppearance.current.surface,
                         contentColor = MaterialTheme.colorScheme.onSurface,
                     ) {
                         Text(
@@ -763,6 +772,7 @@ internal fun UnifiedFloatingCatalog(
                     comparisonOpen -> ProfileComparisonScreen(
                         profiles = comparisonProfileIds.take(2).mapNotNull { id -> state.profiles.firstOrNull { it.id == id } },
                         allProfiles = state.profiles,
+                        catalogUiState = state,
                         onReplaceProfile = { slot, profileId ->
                             val next = comparisonProfileIds.toMutableList()
                             if (slot in next.indices && profileId !in next.filterIndexed { index, _ -> index != slot }) {
@@ -842,7 +852,7 @@ internal fun UnifiedFloatingCatalog(
                         heightScale = (latestHeight.value + drag.y / density / panelMaxHeight.value).coerceIn(0.65f, 1.15f)
                         onLayoutChange(widthScale, heightScale, opacity)
                     }
-                }, shape = RoundedCornerShape(12.dp), color = Color(0xCC12314A),
+                }, shape = RoundedCornerShape(12.dp), color = LocalGlassAppearance.current.surface.copy(alpha = .8f),
                 border = androidx.compose.foundation.BorderStroke(1.dp, V21Glass.edge),
             ) { Box(contentAlignment = Alignment.Center) { Text("↘", color = MaterialTheme.colorScheme.primary) } }
         }

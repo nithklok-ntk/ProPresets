@@ -306,7 +306,8 @@ class ManualFloatingPanelUiTest {
 
             returnCatalogControlsToView()
             openMoreActions()
-            clickTextAncestor(device, context.getString(R.string.profile_compare_short))
+            val compareLabel = context.getString(R.string.profile_compare_short)
+            clickTextAncestor(device, compareLabel)
             assertTrue(
                 "Compare action did not enter the shared two-profile selection flow",
                 device.wait(
@@ -772,12 +773,13 @@ class ManualFloatingPanelUiTest {
         val artwork = device.wait(Until.findObject(By.pkg(packageName).desc(artworkDescription)), 8_000)
             ?: throw AssertionError("Luna llena artwork was not visible")
         assertTrue("Luna llena card was not clickable", artwork.clickClickableAncestor())
-        scrollMainToText(device, packageName, "5500 K")
-        assertTrue("Selected profile guidance was not shown inline", waitForText(device, packageName, "5500 K", 8_000))
+        val state = (context.applicationContext as ProPresetsApplication).catalogUiState
+        val deadline = SystemClock.elapsedRealtime() + 5_000
+        while (state.selectedProfileId != "factory.full-moon" && SystemClock.elapsedRealtime() < deadline) SystemClock.sleep(100)
         assertEquals(
             "Opening a profile must make it the current camera selection",
             "factory.full-moon",
-            context.getSharedPreferences("manual_floating_menu", 0).getString("main_catalog_selected_profile_id", null),
+            state.selectedProfileId,
         )
         scrollMainToText(device, packageName, context.getString(R.string.camera_open))
 
@@ -804,8 +806,7 @@ class ManualFloatingPanelUiTest {
             val selectedArtworkBounds = device.findObjects(
                 By.pkg(packageName).desc(context.getString(R.string.profile_artwork_description, "Luna llena")),
             ).joinToString { runCatching { it.visibleBounds.toShortString() }.getOrDefault("stale") }
-            val floatingProfileId = context.getSharedPreferences("manual_floating_menu", 0)
-                .getString("main_catalog_selected_profile_id", null)
+            val floatingProfileId = state.selectedProfileId
             device.takeScreenshot(File(testEvidenceDirectory(), "manual-floating-context-result.png"))
             assertTrue(
                 "Opening camera from the selected profile must center that same profile in the floating panel; selectedId=$floatingProfileId artwork=$selectedArtworkBounds panel=${waitForOverlayBounds(device, packageName, 500)}",
@@ -1346,8 +1347,7 @@ class ManualFloatingPanelUiTest {
             device.pressBack()
             assertTrue("Returning from camera did not restore Pro Presets QA", waitForPackage(device, packageName, 8_000))
             device.takeScreenshot(File(testEvidenceDirectory(), "manual-floating-panel-return-to-profile.png"))
-            scrollMainToText(device, packageName, "5500 K", towardBottom = false)
-            assertTrue("Selected profile guidance was not retained", waitForText(device, packageName, "5500 K", 5_000))
+            assertEquals("Selected profile was not retained", "factory.full-moon", (context.applicationContext as ProPresetsApplication).catalogUiState.selectedProfileId)
 
             scrollMainToText(device, packageName, context.getString(R.string.camera_open))
             clickTextAncestor(device, context.getString(R.string.camera_open))
@@ -1479,7 +1479,8 @@ class ManualFloatingPanelUiTest {
 }
 
 private fun nativeCameraActivityPresent(device: UiDevice): Boolean = runCatching {
-    device.executeShellCommand("dumpsys activity activities").contains("com.android.camera")
+    val activities = device.executeShellCommand("dumpsys activity activities")
+    detectableCameraPackages().any(activities::contains)
 }.getOrDefault(false)
 
 private fun overlayPosition(context: android.content.Context): String {
@@ -1546,7 +1547,8 @@ private fun waitForOverlayHeightGreaterThan(device: UiDevice, packageName: Strin
 }
 
 private fun clickTextAncestor(device: UiDevice, text: String) {
-    val target = device.wait(Until.findObject(By.text(text)), 8_000)
+    val target = (if (text == "Abrir cámara") device.wait(Until.findObject(By.text("Abrir cámara para ajustes manuales")), 2_000) else null)
+        ?: device.wait(Until.findObject(By.text(text)), 8_000)
         ?: throw AssertionError("Text was not visible: $text")
     assertTrue("No clickable target for: $text", target.clickClickableAncestor())
     device.waitForIdle()
@@ -1556,7 +1558,9 @@ private fun scrollMainToText(device: UiDevice, packageName: String, text: String
     val overlayBounds = waitForOverlayBounds(device, packageName, 250)
     fun targetBounds(): Rect? {
         val candidates = buildList {
-            add(By.pkg(packageName).text(text))
+            if (text == "Abrir cámara") add(By.pkg(packageName).text("Abrir cámara para ajustes manuales"))
+            else add(By.pkg(packageName).text(text))
+            add(By.pkg(packageName).text("$text para ajustes manuales"))
             // Compose exposes some guidance only as a complete contentDescription,
             // not as a text node (for example the Kelvin recommendation row).
             add(By.pkg(packageName).descContains(text))
@@ -1582,7 +1586,7 @@ private fun scrollMainToText(device: UiDevice, packageName: String, text: String
             .maxByOrNull { (_, bounds) -> bounds.width().toLong() * bounds.height() }
             ?.first
         if (scrollContainer != null) {
-            val moved = runCatching { scrollContainer.scroll(if (towardBottom) Direction.UP else Direction.DOWN, 0.75f) }
+            val moved = runCatching { scrollContainer.scroll(if (towardBottom) Direction.DOWN else Direction.UP, 0.75f) }
                 .getOrDefault(false)
             Log.d("ManualScrollDiag", "text=$text moved=$moved bounds=${runCatching { scrollContainer.visibleBounds }.getOrNull()}")
             SystemClock.sleep(300)
@@ -1783,10 +1787,11 @@ private fun prepareLunaDetailForFloatingTest(
 ): Boolean {
     // Activity restoration can take longer than the first frame after relaunch on POCO.
     // Give the existing selected detail a bounded window before navigating elsewhere.
-    val detailAlreadyOpen = waitForText(device, packageName, "Luna llena", 4_000) &&
-        waitForText(device, packageName, "5500 K", 4_000)
+    val state = (context.applicationContext as ProPresetsApplication).catalogUiState
+    val detailAlreadyOpen = state.selectedProfileId == "factory.full-moon" &&
+        waitForText(device, packageName, "Luna llena", 2_000)
     if (detailAlreadyOpen) {
-        scrollMainToText(device, packageName, context.getString(R.string.camera_open))
+        scrollMainToText(device, packageName, context.getString(R.string.profile_open_camera_manual))
         return false
     }
 
@@ -1805,9 +1810,10 @@ private fun prepareLunaDetailForFloatingTest(
     val artworkActivated = artwork.clickClickableAncestor() ||
         (artworkBounds.width() > 0 && artworkBounds.height() > 0 && tapUiPoint(device, artworkBounds.centerX(), artworkBounds.centerY()))
     assertTrue("Luna llena card could not be activated by its visible touch area", artworkActivated)
-        scrollMainToText(device, packageName, "5500 K")
-        assertTrue("Selected profile guidance was not shown inline", waitForText(device, packageName, "5500 K", 8_000))
-        scrollMainToText(device, packageName, context.getString(R.string.camera_open))
+    val selectedDeadline = SystemClock.elapsedRealtime() + 5_000
+    while (state.selectedProfileId != "factory.full-moon" && SystemClock.elapsedRealtime() < selectedDeadline) SystemClock.sleep(100)
+    assertEquals("The tapped profile must be selected before opening the camera", "factory.full-moon", state.selectedProfileId)
+    scrollMainToText(device, packageName, context.getString(R.string.profile_open_camera_manual))
     return true
 }
 
@@ -2012,10 +2018,10 @@ private fun waitForSelectedProfileArtwork(
     timeoutMs: Long,
 ): Boolean {
     val deadline = SystemClock.elapsedRealtime() + timeoutMs
+    var lastSwipe = 0L
     do {
         val panel = waitForOverlayBounds(device, packageName, 500)
-        val selectedId = context.getSharedPreferences("manual_floating_menu", 0)
-            .getString("main_catalog_selected_profile_id", null)
+        val selectedId = (context.applicationContext as ProPresetsApplication).catalogUiState.selectedProfileId
         // ProfileArtwork is inside the clickable coverflow card. Compose
         // merges that image description into the card's accessibility node,
         // so searching for the child image description alone is unreliable.
@@ -2029,8 +2035,18 @@ private fun waitForSelectedProfileArtwork(
             kotlin.math.abs(bounds.centerX() - panel.centerX()) <= (panel.width() * 0.22f).toInt()
         }
         if (selectedId == profileId && selectedCardVisibleAndCentered) return true
+        if (selectedId == profileId && panel != null && SystemClock.elapsedRealtime() - lastSwipe > 900) {
+            // The selected card can be below the overlay viewport after the
+            // catalog header is restored. Scroll only the vertical gutter.
+            val x = panel.left + (panel.width() * 0.025f).toInt()
+            device.executeShellCommand("input swipe $x ${panel.bottom - panel.height() / 8} $x ${panel.top + panel.height() / 4} 400")
+            lastSwipe = SystemClock.elapsedRealtime()
+        }
         SystemClock.sleep(100)
     } while (SystemClock.elapsedRealtime() < deadline)
+    Log.w("ManualSelectedProfileDiag", "expected=$profileId actual=${(context.applicationContext as ProPresetsApplication).catalogUiState.selectedProfileId}")
+    device.takeScreenshot(File(testEvidenceDirectory(), "selected-profile-not-centered.png"))
+    device.dumpWindowHierarchy(File(testEvidenceDirectory(), "selected-profile-not-centered.xml"))
     return false
 }
 

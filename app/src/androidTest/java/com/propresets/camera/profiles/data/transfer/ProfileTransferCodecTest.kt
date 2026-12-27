@@ -9,6 +9,7 @@ import com.propresets.camera.profiles.model.ProfileCameraFacing
 import com.propresets.camera.profiles.model.ProfileCaptureType
 import com.propresets.camera.profiles.model.ProfileModality
 import com.propresets.camera.profiles.model.ProfileParameter
+import com.propresets.camera.profiles.model.CaptureVariant
 import com.propresets.camera.profiles.catalog.FactoryProfileCatalog
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
@@ -58,8 +59,19 @@ class ProfileTransferCodecTest {
         val imported = ProfileTransferCodec.decode(ProfileTransferCodec.encode(listOf(source))).single()
 
         assertEquals(source.parameters, imported.parameters)
-        val legacyJson = ProfileTransferCodec.encode(listOf(customProfile())).replace("\"schemaVersion\": 4", "\"schemaVersion\": 1")
+        val legacyJson = ProfileTransferCodec.encode(listOf(customProfile())).replace(Regex("\"schemaVersion\"\\s*:\\s*5"), "\"schemaVersion\":1")
         assertEquals(100.0, (ProfileTransferCodec.decode(legacyJson).single().parameters.single().value as ParameterValue.Numeric).value, 0.0)
+    }
+
+    @Test fun versionFivePreservesCompleteVariantsAndSafetyMetadata() {
+        val source = customProfile().copy(variants = listOf(CaptureVariant(
+            "solar", "Filtro confirmado", "Solo con filtro", customProfile().parameters,
+            referenceAperture = 1.9, referenceEv100 = 14.0, solarFilterRequired = true,
+            conditionsJson = """{"all":[{"path":"user.certifiedSolarFilterConfirmed","op":"EQ","value":true}]}""",
+            unknownPolicy = "DISPLAY_ONLY", evidence = "CALCULATED_OR_EDITORIAL_NOT_PHYSICAL",
+        )))
+        val imported = ProfileTransferCodec.decode(ProfileTransferCodec.encode(listOf(source))).single()
+        assertEquals(source.variants, imported.variants)
     }
 
     @Test

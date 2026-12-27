@@ -31,6 +31,8 @@ data class ManualCatalogV2Data(
     val guides: Map<String, ManualGuideV2>,
     val illustrativeImageIds: Set<String> = emptySet(),
     val subcategoryIds: Map<String, String> = emptyMap(),
+    val revision: Int = 1,
+    val digest: String = "",
 )
 
 /** Publishes only advisory content loaded by the manual edition's catalog provider. */

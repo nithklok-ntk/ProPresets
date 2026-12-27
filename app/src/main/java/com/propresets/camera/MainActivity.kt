@@ -89,9 +89,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         cameraVersion.value = AuthorizedCameraStore.detectVersion(this)
-        profileRepository = RoomProfileRepository(
-            ProfileDatabase.getInstance(applicationContext).profileDao(),
-        ) { ManualCatalogV2Provider.load(applicationContext) }
+        profileRepository = (application as ProPresetsApplication).profileRepository
         val calibrationRepository = RoomCalibrationRepository(
             ProfileDatabase.getInstance(applicationContext).calibrationDao(),
         )
@@ -266,7 +264,7 @@ class MainActivity : ComponentActivity() {
                 )
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
                 setContent {
-                    ProPresetsTheme {
+                    ProPresetsTheme(mode = (application as ProPresetsApplication).catalogUiState.themeMode) {
                         UnifiedFloatingCatalog(
                             repository = profileRepository,
                             state = (application as ProPresetsApplication).catalogUiState,

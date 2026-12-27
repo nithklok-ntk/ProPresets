@@ -83,6 +83,23 @@ internal fun CatalogSearchField(
     )
 }
 
+/** Both hosts receive the same immutable catalog snapshot. Keep only its most recent index. */
+internal object SharedCatalogIndex {
+    private var profiles: List<PhotoProfile>? = null
+    private var subcategories: Map<String, String>? = null
+    private var index: List<IndexedCatalogProfile> = emptyList()
+
+    @Synchronized
+    fun get(profiles: List<PhotoProfile>, subcategories: Map<String, String>): List<IndexedCatalogProfile> {
+        if (this.profiles !== profiles || this.subcategories !== subcategories) {
+            index = indexCatalogProfiles(profiles, subcategories)
+            this.profiles = profiles
+            this.subcategories = subcategories
+        }
+        return index
+    }
+}
+
 internal fun indexCatalogProfiles(
     profiles: List<PhotoProfile>,
     subcategoryIds: Map<String, String>,

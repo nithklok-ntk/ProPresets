@@ -8,7 +8,10 @@ import androidx.compose.runtime.setValue
 import com.propresets.camera.profiles.model.PhotoProfile
 
 /** Process-scoped navigation state used by both Android presentation containers. */
-class CatalogUiState {
+class CatalogUiState(
+    initialVariants: Map<String, String> = emptyMap(),
+    private val persistVariant: (String, String) -> Unit = { _, _ -> },
+) {
     var modeName by mutableStateOf(CatalogMode.PHOTO.name)
     var query by mutableStateOf("")
     var categoryId by mutableStateOf("all")
@@ -17,10 +20,24 @@ class CatalogUiState {
     var favoritesOnly by mutableStateOf(false)
     var alphabetical by mutableStateOf(false)
     var textScale by mutableFloatStateOf(1f)
+    var themeMode by mutableStateOf(AppThemeMode.DARK)
     var filtersExpanded by mutableStateOf(false)
     var cameraFacingId by mutableStateOf("ALL")
     var lensId by mutableStateOf("all")
     var selectedProfileId by mutableStateOf<String?>(null)
+    private val selectedVariants = mutableStateMapOf<String, String>().apply { putAll(initialVariants) }
+    private val confirmedSolarFilters = mutableStateMapOf<String, Boolean>()
+    fun solarFilterConfirmed(profileId: String) = confirmedSolarFilters[profileId] == true
+    fun confirmSolarFilter(profileId: String, confirmed: Boolean) { confirmedSolarFilters[profileId] = confirmed }
+    fun variantId(profileId: String): String? = selectedVariants[profileId]
+    internal fun restoreVariantInMemory(profileId: String, id: String?) {
+        if (id == null) selectedVariants.remove(profileId) else selectedVariants[profileId] = id
+    }
+    fun selectVariant(profileId: String, variantId: String) {
+        if (selectedVariants[profileId] == variantId) return
+        selectedVariants[profileId] = variantId
+        persistVariant(profileId, variantId)
+    }
     var profiles by mutableStateOf<List<PhotoProfile>>(emptyList())
     var pendingProfileAction by mutableStateOf<PendingCatalogProfileAction?>(null)
     private val expandedGuideSections = mutableStateMapOf<String, Set<String>>()

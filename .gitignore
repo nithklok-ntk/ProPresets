@@ -74,3 +74,10 @@ ProPresets_Legal_Review.zip
 ProPresets-0.1.88-qa.zip
 ProPresets-Project.zip
 .qa-audit-temp/
+.r6-input/
+.r8-input/
+# Local device traces may contain system-wide activity and private identifiers.
+docs/maint-v1.0.2/fluency/**/*.pftrace
+
+# Local restoration snapshot (contains private evidence)
+docs/maint-v1.0.2/fluency/restore/

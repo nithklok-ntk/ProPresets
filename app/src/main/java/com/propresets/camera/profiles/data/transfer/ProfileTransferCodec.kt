@@ -15,8 +15,8 @@ import java.util.Base64
 
 /** Versioned, bounded JSON interchange for user-created profiles only. */
 object ProfileTransferCodec {
-    private const val SCHEMA_VERSION = 4
-    private val SUPPORTED_SCHEMA_VERSIONS = setOf(1, 2, 3, SCHEMA_VERSION)
+    private const val SCHEMA_VERSION = 5
+    private val SUPPORTED_SCHEMA_VERSIONS = setOf(1, 2, 3, 4, SCHEMA_VERSION)
     const val MAX_PROFILES = 500
     const val MAX_JSON_BYTES = 16 * 1024 * 1024
     const val MAX_ARTWORK_BYTES = 2 * 1024 * 1024
@@ -107,6 +107,8 @@ object ProfileTransferCodec {
         .put("artworkOffsetX", artworkOffsetX.toDouble())
         .put("artworkOffsetY", artworkOffsetY.toDouble())
         .put("subcategoryId", subcategoryId.jsonValue())
+        .put("captureVariants", CaptureVariantCodec.encode(variants))
+        .put("defaultVariantId", defaultVariantId.jsonValue())
 
     private fun JSONObject.toProfile(): PhotoProfile {
         val isFactory = getBoolean("isFactory")
@@ -140,6 +142,8 @@ object ProfileTransferCodec {
             artworkOffsetX = optDouble("artworkOffsetX", 0.0).toFloat().coerceIn(-0.45f, 0.45f),
             artworkOffsetY = optDouble("artworkOffsetY", 0.0).toFloat().coerceIn(-0.45f, 0.45f),
             subcategoryId = optNullableString("subcategoryId"),
+            variants = CaptureVariantCodec.decode(optJSONArray("captureVariants")),
+            defaultVariantId = optNullableString("defaultVariantId"),
         )
     }
 

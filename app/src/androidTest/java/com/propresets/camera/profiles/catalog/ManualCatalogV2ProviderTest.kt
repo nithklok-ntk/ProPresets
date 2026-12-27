@@ -165,7 +165,7 @@ class ManualCatalogV2ProviderTest {
         assertEquals(setOf("astronomia", "naturaleza-paisajes", "ciudad-arquitectura", "personas-mascotas", "vehiculos-viajes", "macro-detalles", "creatividad-efectos", "cotidiano-profesional"), catalog.profiles.map { it.categoryId }.toSet())
         assertEquals(15, catalog.profiles.count { it.captureType.name == "SLOW_MOTION" })
         assertEquals(47, catalog.profiles.count { it.captureType.name == "TIME_LAPSE" })
-        assertTrue(catalog.profiles.all { it.factoryVersion == 3 && it.parameters.size >= 7 })
+        assertTrue(catalog.profiles.all { it.factoryVersion == 5 && it.parameters.size >= 7 })
         assertEquals(47, catalog.profiles.count { profile -> profile.parameters.any { it.key == "time_lapse.speed" } })
         assertTrue((0 until profileRows.length()).all { index ->
             val row = profileRows.getJSONObject(index)
@@ -224,7 +224,7 @@ class ManualCatalogV2ProviderTest {
 
             val upgraded = requireNotNull(dao.getProfile(selectedId)).toDomain()
             assertEquals(update.size, dao.countProfiles() - 1)
-            assertEquals(3, upgraded.factoryVersion)
+        assertEquals(5, upgraded.factoryVersion)
             assertEquals(true, upgraded.isFavorite)
             assertEquals(update.single { it.id == selectedId }.categoryId, upgraded.categoryId)
             assertEquals(update.single { it.id == selectedId }.parameters, upgraded.parameters)

@@ -161,7 +161,7 @@ class ManualProfileRecommendationsUiTest {
         while (SystemClock.elapsedRealtime() < initialReadDeadline && (!isoVisible || !kelvinVisible)) {
             instrumentation.waitForIdleSync()
             detailText = activeTextSnapshot(instrumentation)
-            isoVisible = isoVisible || ("ISO" in detailText && "100" in detailText)
+            isoVisible = isoVisible || ("ISO" in detailText && "50" in detailText)
             kelvinVisible = kelvinVisible || ("5500 K" in detailText)
             if (!isoVisible || !kelvinVisible) SystemClock.sleep(120)
         }
@@ -174,7 +174,7 @@ class ManualProfileRecommendationsUiTest {
             detailText = activeTextSnapshot(instrumentation)
             recommendationsVisible = recommendationsVisible || "Luna llena" in detailText
             recommendedUseVisible = recommendedUseVisible || (recommendedUseLabel in detailText && moonIntent in detailText)
-            isoVisible = "ISO" in detailText && "100" in detailText
+            isoVisible = "ISO" in detailText && "50" in detailText
             kelvinVisible = "5500 K" in detailText
             if (!recommendationsVisible || !isoVisible || !kelvinVisible) {
                 // Small increments avoid jumping past a single recommendation row at Redmi's
@@ -200,7 +200,7 @@ class ManualProfileRecommendationsUiTest {
         detailText = activeTextSnapshot(instrumentation)
         recommendationsVisible = recommendationsVisible || "Luna llena" in detailText
         recommendedUseVisible = recommendedUseVisible || (recommendedUseLabel in detailText && moonIntent in detailText)
-        isoVisible = isoVisible || ("ISO" in detailText && "100" in detailText)
+        isoVisible = isoVisible || ("ISO" in detailText && "50" in detailText)
         kelvinVisible = kelvinVisible || ("5500 K" in detailText)
         // A restored catalog can retain a prior scroll offset. If the bounded downward search
         // starts below ISO, move the actual content back toward its beginning before deciding
@@ -219,7 +219,7 @@ class ManualProfileRecommendationsUiTest {
             SystemClock.sleep(250)
             detailText = activeTextSnapshot(instrumentation)
             recommendedUseVisible = recommendedUseVisible || (recommendedUseLabel in detailText && moonIntent in detailText)
-            isoVisible = isoVisible || ("ISO" in detailText && "100" in detailText)
+            isoVisible = isoVisible || ("ISO" in detailText && "50" in detailText)
             kelvinVisible = kelvinVisible || ("5500 K" in detailText)
         }
         device.takeScreenshot(File(context.cacheDir, "manual-profile-detail-progress.png"))

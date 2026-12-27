@@ -14,6 +14,8 @@ import com.propresets.camera.profiles.model.ProfileModality
 import com.propresets.camera.profiles.model.ProfileParameter
 import com.propresets.camera.profiles.model.ProfileAccessory
 import com.propresets.camera.profiles.model.ProfileCameraFacing
+import com.propresets.camera.profiles.data.transfer.CaptureVariantCodec
+import org.json.JSONArray
 
 @Entity(
     tableName = "photo_profiles",
@@ -173,6 +175,8 @@ internal fun PhotoProfile.toAnnotationEntities(): List<ProfileAnnotationEntity> 
     accessories.forEachIndexed { index, accessory ->
         add(ProfileAnnotationEntity(id, ANNOTATION_ACCESSORY, index, accessory.encode()))
     }
+    if (variants.isNotEmpty()) add(ProfileAnnotationEntity(id, "capture_variant", 0, CaptureVariantCodec.encode(variants).toString()))
+    defaultVariantId?.let { add(ProfileAnnotationEntity(id, "default_capture_variant", 0, it)) }
     add(toCameraScopeAnnotationEntity())
 }
 
@@ -207,6 +211,15 @@ internal fun PhotoProfileRecord.toDomain(): PhotoProfile {
         artworkOffsetX = profile.artworkOffsetX,
         artworkOffsetY = profile.artworkOffsetY,
         subcategoryId = profile.subcategoryId,
+        defaultVariantId = orderedAnnotations.firstOrNull { it.kind == "default_capture_variant" }?.text,
+        variants = orderedAnnotations.filter { it.kind == "capture_variant" }.map { it.text }.let { encoded ->
+            if (encoded.isNotEmpty()) LazyStoredCaptureVariants(encoded) else {
+            if (profile.isFactory) emptyList() else listOf(com.propresets.camera.profiles.model.CaptureVariant(
+                "original", "Configuración original", "Valores guardados por el usuario",
+                parameters.sortedBy(ProfileParameterEntity::position).map(ProfileParameterEntity::toDomain),
+            ))
+            }
+        },
         tags = orderedAnnotations.filter { it.kind == ANNOTATION_TAG }.map { it.text },
         accessories = orderedAnnotations.filter { it.kind == ANNOTATION_ACCESSORY }.map { decodeProfileAccessory(it.text) },
         preferredCameraFacing = orderedAnnotations.firstOrNull { it.kind == ANNOTATION_CAMERA_SCOPE }
@@ -216,6 +229,22 @@ internal fun PhotoProfileRecord.toDomain(): PhotoProfile {
         compatibleCameraFacings = orderedAnnotations.firstOrNull { it.kind == ANNOTATION_CAMERA_SCOPE }
             ?.text?.let(::decodeCameraScope)?.third ?: setOf(ProfileCameraFacing.ANY),
     )
+}
+
+/** Keep the stored details intact and decode them only when a profile's settings are requested. */
+private class LazyStoredCaptureVariants(private val encoded: List<String>) :
+    AbstractList<com.propresets.camera.profiles.model.CaptureVariant>(),
+    com.propresets.camera.profiles.model.DeferredCaptureVariants {
+    private val decoded by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        encoded.flatMap(CaptureVariantCodec::decodeAnnotation)
+    }
+    override val size: Int get() = decoded.size
+    override fun get(index: Int) = decoded[index]
+    // Catalog snapshots can be compared during state publication. Equal encoded data
+    // need no JSON decoding merely to establish equality.
+    override fun equals(other: Any?): Boolean =
+        if (other is LazyStoredCaptureVariants && encoded == other.encoded) true else super.equals(other)
+    override fun hashCode(): Int = super.hashCode()
 }
 
 private fun ProfileParameterEntity.toDomain(): ProfileParameter {

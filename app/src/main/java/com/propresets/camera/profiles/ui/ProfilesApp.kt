@@ -17,6 +17,7 @@ import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -96,6 +97,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -121,6 +123,7 @@ import com.propresets.camera.profiles.model.CapabilityRuntimeKind
 import com.propresets.camera.profiles.model.ParameterState
 import com.propresets.camera.profiles.model.ParameterValue
 import com.propresets.camera.profiles.model.PhotoProfile
+import com.propresets.camera.profiles.model.selectedVariant
 import com.propresets.camera.profiles.model.ProfileCategoryIds
 import com.propresets.camera.profiles.model.ProfileAccessory
 import com.propresets.camera.profiles.model.ProfileAccessoryTypes
@@ -134,6 +137,8 @@ import com.propresets.camera.profiles.model.ProfileVersion
 import com.propresets.camera.profiles.model.preserveCustomProfileIdentity
 import com.propresets.camera.profiles.model.ProfileQualityPriority
 import com.propresets.camera.profiles.model.UserQualityPreference
+import com.propresets.camera.profiles.model.CaptureVariant
+import com.propresets.camera.profiles.model.withEditedParameters
 import com.propresets.camera.profiles.model.duplicateAsCustom
 import com.propresets.camera.profiles.ui.ProfileArtworkFiles
 import kotlinx.coroutines.flow.collect
@@ -238,7 +243,6 @@ private sealed interface ComparisonPickerRow {
         override val key = "profile-${value.profile.id}"
     }
 }
-private const val PROFILE_QUALITY_PREFERENCE_KEY = "quality_preference"
 private const val APP_THEME_PREFERENCE_KEY = "app_theme"
 private const val REDUCE_MOTION_PREFERENCE_KEY = "reduce_motion"
 internal const val MAIN_TEXT_SCALE_PREFERENCE_KEY = "main_text_scale"
@@ -258,6 +262,15 @@ private data class ParameterDraft(
     val unit: String,
     val numeric: Boolean,
     val toggle: Boolean = false,
+)
+
+private data class VariantDraft(
+    val id: String,
+    val name: String,
+    val condition: String,
+    val caution: String,
+    val parameters: List<ParameterDraft>,
+    val original: CaptureVariant? = null,
 )
 
 private data class OverlayPermissionPromptSpec(
@@ -320,12 +333,6 @@ fun ProPresetsApp(
     val floatingPanelPreferences = remember(context) {
         context.getSharedPreferences(FLOATING_PANEL_PREFERENCES, 0)
     }
-    var qualityPreferenceName by rememberSaveable {
-        mutableStateOf(qualityPreferences.getString(PROFILE_QUALITY_PREFERENCE_KEY, UserQualityPreference.AUTOMATIC.name))
-    }
-    var themeModeName by rememberSaveable {
-        mutableStateOf(qualityPreferences.getString(APP_THEME_PREFERENCE_KEY, AppThemeMode.DARK.name))
-    }
     var reduceMotion by rememberSaveable {
         mutableStateOf(qualityPreferences.getBoolean(REDUCE_MOTION_PREFERENCE_KEY, false))
     }
@@ -369,15 +376,11 @@ fun ProPresetsApp(
         profileId?.let { catalogUiState.selectedProfileId = it }
         onOpenCamera()
     }
-    val themeMode = AppThemeMode.entries.firstOrNull { it.name == themeModeName } ?: AppThemeMode.DARK
-    val qualityPreference = UserQualityPreference.entries.firstOrNull { it.name == qualityPreferenceName }
-        ?: UserQualityPreference.AUTOMATIC
+    val themeMode = catalogUiState.themeMode
+    val qualityPreference = UserQualityPreference.AUTOMATIC
     val scope = rememberCoroutineScope()
-    val profiles by produceState(initialValue = emptyList(), repository) {
-        repository.ensureFactoryProfiles()
-        repository.observeProfiles().collect { value = it }
-    }
-    SideEffect { catalogUiState.profiles = profiles }
+    val application = context.applicationContext as com.propresets.camera.ProPresetsApplication
+    val profiles by application.catalogProfiles.collectAsState()
     LaunchedEffect(profiles) {
         if (profiles.isNotEmpty()) {
             val mainSelection = floatingPanelPreferences.getString(MAIN_SELECTED_PROFILE_KEY, null)
@@ -539,8 +542,8 @@ fun ProPresetsApp(
     ProPresetsTheme(mode = themeMode) {
         Surface(
             modifier = Modifier.fillMaxSize(),
-            color = V21Glass.background,
-            contentColor = V21Glass.text,
+            color = LocalGlassAppearance.current.background,
+            contentColor = LocalGlassAppearance.current.text,
         ) {
         V21Backdrop {
         androidx.compose.foundation.layout.BoxWithConstraints(
@@ -578,6 +581,7 @@ fun ProPresetsApp(
                 comparisonOpen -> ProfileComparisonScreen(
                     profiles = comparisonProfileIds.take(2).mapNotNull { id -> profiles.firstOrNull { it.id == id } },
                     allProfiles = profiles,
+                    catalogUiState = catalogUiState,
                     onReplaceProfile = { slot, profileId ->
                         val next = comparisonProfileIds.toMutableList()
                         if (slot in next.indices && profileId !in next.filterIndexed { index, _ -> index != slot }) {
@@ -839,16 +843,12 @@ fun ProPresetsApp(
                         themeMode = themeMode,
                         reduceMotion = reduceMotion,
                         onThemeModeChange = { mode ->
-                            themeModeName = mode.name
+                            catalogUiState.themeMode = mode
                             qualityPreferences.edit { putString(APP_THEME_PREFERENCE_KEY, mode.name) }
                         },
                         onReduceMotionChange = { enabled ->
                             reduceMotion = enabled
                             qualityPreferences.edit { putBoolean(REDUCE_MOTION_PREFERENCE_KEY, enabled) }
-                        },
-                        onQualityPreferenceChange = { preference ->
-                            qualityPreferenceName = preference.name
-                            qualityPreferences.edit { putString(PROFILE_QUALITY_PREFERENCE_KEY, preference.name) }
                         },
                         onMainTextScaleChange = { value ->
                             catalogUiState.textScale = clampManualTextScale(value)
@@ -1252,7 +1252,7 @@ internal fun ProfileLibraryScreen(
         key1 = profiles,
         key2 = subcategoryIds,
     ) {
-        value = withContext(Dispatchers.Default) { indexCatalogProfiles(profiles, subcategoryIds) }
+        value = withContext(Dispatchers.Default) { SharedCatalogIndex.get(profiles, subcategoryIds) }
     }
     val needle = remember(query) { query.trim() }
     val searchScope = catalogSearchScope(needle, mainCategoryFilter, selectedSubcategory)
@@ -1282,7 +1282,7 @@ internal fun ProfileLibraryScreen(
         }
     }
     }
-    val filteredIds = filtered.map(PhotoProfile::id)
+    val filteredIds = remember(filtered) { filtered.map(PhotoProfile::id) }
     val selectedCatalogProfileId = catalogUiState.selectedProfileId
     LaunchedEffect(filteredIds) {
         // The search index is prepared off the UI thread. Keep the existing
@@ -1291,7 +1291,9 @@ internal fun ProfileLibraryScreen(
         if (indexedCatalog.isEmpty() && profiles.isNotEmpty()) return@LaunchedEffect
         if (selectedCatalogProfileId !in filteredIds) catalogUiState.selectedProfileId = filtered.firstOrNull()?.id
     }
-    val selectedCatalogProfile = filtered.firstOrNull { it.id == selectedCatalogProfileId } ?: filtered.firstOrNull()
+    val selectedCatalogProfile = remember(filtered, selectedCatalogProfileId) {
+        filtered.firstOrNull { it.id == selectedCatalogProfileId } ?: filtered.firstOrNull()
+    }
     LaunchedEffect(selectedCatalogProfile?.id) {
         selectedCatalogProfile?.id?.let(onCatalogProfileSelected)
     }
@@ -1310,10 +1312,11 @@ internal fun ProfileLibraryScreen(
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp),
     ) {
-        item {
+        if (!compact) item {
             V21BrandHeader(
                 onOpenCamera = { if (compact) onReturnToFull() else onOpenCamera(selectedCatalogProfile?.id) },
                 actionLabel = if (compact) R.string.overlay_return_to_app else null,
+                compact = compact,
             )
         }
         item {
@@ -1342,14 +1345,34 @@ internal fun ProfileLibraryScreen(
                         onSelect = { catalogUiState.subcategoryId = it },
                         accessibilityLabel = stringResource(R.string.catalog_subcategory_title),
                     )
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        CatalogSearchField(
-                            query = query,
-                            onQueryChange = { catalogUiState.query = it },
-                            modifier = Modifier.weight(1f),
-                            onFocusChange = onSearchFocusChange,
+                    BoxWithConstraints {
+                      val stackedSearch = if (compact) maxWidth < 300.dp || LocalDensity.current.fontScale >= 1.35f
+                          else maxWidth < 350.dp || LocalDensity.current.fontScale >= 1.35f
+                      Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (stackedSearch) CatalogSearchField(
+                            query = query, onQueryChange = { catalogUiState.query = it },
+                            modifier = Modifier.fillMaxWidth(), onFocusChange = onSearchFocusChange,
                         )
-                        FilterChip(
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (!stackedSearch) CatalogSearchField(
+                            query = query, onQueryChange = { catalogUiState.query = it },
+                            modifier = Modifier.weight(1f), onFocusChange = onSearchFocusChange,
+                        )
+                        if (compact) {
+                            val appearance = LocalGlassAppearance.current
+                            val filterLabel = stringResource(R.string.library_filters)
+                            Surface(
+                                onClick = { catalogUiState.filtersExpanded = !moreFiltersExpanded },
+                                shape = RoundedCornerShape(11.dp),
+                                color = if (moreFiltersExpanded) appearance.accent.copy(alpha = .24f) else appearance.surface,
+                                border = androidx.compose.foundation.BorderStroke(1.dp, appearance.selectedBorder),
+                                modifier = Modifier.semantics { contentDescription = filterLabel; selected = moreFiltersExpanded },
+                            ) {
+                                Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+                                    Text("☷", color = appearance.text, style = MaterialTheme.typography.titleLarge)
+                                }
+                            }
+                        } else FilterChip(
                             selected = moreFiltersExpanded,
                             onClick = { catalogUiState.filtersExpanded = !moreFiltersExpanded },
                             label = { Text(stringResource(R.string.library_filters)) },
@@ -1360,23 +1383,37 @@ internal fun ProfileLibraryScreen(
                         )
                         if (!comparisonSelectionMode) {
                             Box {
-                                IconButton(
-                                    onClick = { actionsExpanded = true },
+                                Surface(
+                                    onClick = { actionsExpanded = !actionsExpanded },
+                                    shape = RoundedCornerShape(11.dp),
+                                    color = if (actionsExpanded) LocalGlassAppearance.current.accent.copy(alpha = .24f) else LocalGlassAppearance.current.surface,
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, LocalGlassAppearance.current.selectedBorder),
                                     modifier = Modifier.semantics {
                                         contentDescription = moreActionsDescription
                                     },
                                 ) {
-                                    Text("⋮", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-                                }
-                                DropdownMenu(expanded = actionsExpanded, onDismissRequest = { actionsExpanded = false }) {
-                                    DropdownMenuItem(text = { Text(stringResource(R.string.profile_create)) }, onClick = { actionsExpanded = false; onCreateProfile() })
-                                    DropdownMenuItem(text = { Text(stringResource(R.string.profile_compare_short)) }, onClick = { actionsExpanded = false; onBeginComparison() })
-                                    selectedCatalogProfile?.takeUnless(PhotoProfile::isFactory)?.let { editableProfile ->
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.profile_edit)) },
-                                            onClick = { actionsExpanded = false; onEditProfile(editableProfile) },
-                                        )
+                                    Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+                                        Text("⋮", style = MaterialTheme.typography.titleLarge, color = LocalGlassAppearance.current.text)
                                     }
+                                }
+                            }
+                        }
+                        }
+                      }
+                    }
+                    // A Compose popup is a separate window. Keep compact actions
+                    // inside the overlay window so touches cannot reach the camera.
+                    if (actionsExpanded && !comparisonSelectionMode) {
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            GlassMenuAction(stringResource(R.string.profile_create), "+") {
+                                actionsExpanded = false; onCreateProfile()
+                            }
+                            GlassMenuAction(stringResource(R.string.profile_compare_short), "⇄") {
+                                actionsExpanded = false; onBeginComparison()
+                            }
+                            selectedCatalogProfile?.takeUnless(PhotoProfile::isFactory)?.let { editable ->
+                                GlassMenuAction(stringResource(R.string.profile_edit), "✎") {
+                                    actionsExpanded = false; onEditProfile(editable)
                                 }
                             }
                         }
@@ -1401,10 +1438,20 @@ internal fun ProfileLibraryScreen(
         }
         item {
             if (comparisonSelectionMode) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.profile_compare_selection_count, comparisonProfileIds.size), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-                    TextButton(onClick = onCancelComparison) { Text(stringResource(R.string.action_cancel)) }
-                    Button(onClick = onCompareSelected, enabled = comparisonProfileIds.size == 2) { Text(stringResource(R.string.profile_compare_short)) }
+                if (compact) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(stringResource(R.string.profile_compare_selection_count, comparisonProfileIds.size), style = MaterialTheme.typography.labelLarge)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                            TextButton(onClick = onCancelComparison) { Text(stringResource(R.string.action_cancel)) }
+                            Button(onClick = onCompareSelected, enabled = comparisonProfileIds.size == 2) { Text(stringResource(R.string.profile_compare_short)) }
+                        }
+                    }
+                } else {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.profile_compare_selection_count, comparisonProfileIds.size), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                        TextButton(onClick = onCancelComparison) { Text(stringResource(R.string.action_cancel)) }
+                        Button(onClick = onCompareSelected, enabled = comparisonProfileIds.size == 2) { Text(stringResource(R.string.profile_compare_short)) }
+                    }
                 }
             }
         }
@@ -1449,36 +1496,32 @@ internal fun ProfileLibraryScreen(
                                 var selectedActionsExpanded by remember(profile.id) { mutableStateOf(false) }
                                 val actionsDescription = stringResource(R.string.profile_actions)
                                 Box(Modifier.fillMaxWidth()) {
-                                    ManualProfileInlineDetails(profile, catalogUiState, compact)
+                                    ManualProfileInlineDetails(profile, catalogUiState, compact) {
+                                        if (selectedActionsExpanded) {
+                                            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                if (!profile.isFactory) GlassMenuAction(stringResource(R.string.profile_edit), "✎") {
+                                                    selectedActionsExpanded = false; onEditProfile(profile)
+                                                }
+                                                GlassMenuAction(stringResource(R.string.profile_duplicate), "⧉") {
+                                                    selectedActionsExpanded = false; onDuplicateProfile(profile)
+                                                }
+                                            }
+                                        }
+                                    }
                                     Box(
                                         Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-8).dp).zIndex(1f),
                                     ) {
                                         Surface(
                                             shape = RoundedCornerShape(11.dp),
-                                            color = Color(0xB3133046),
-                                            border = androidx.compose.foundation.BorderStroke(1.dp, V21Glass.edge),
+                                            color = if (selectedActionsExpanded) LocalGlassAppearance.current.accent.copy(alpha = .24f) else LocalGlassAppearance.current.surface,
+                                            border = androidx.compose.foundation.BorderStroke(1.dp, LocalGlassAppearance.current.selectedBorder),
                                         ) {
                                             IconButton(
-                                                onClick = { selectedActionsExpanded = true },
+                                                onClick = { selectedActionsExpanded = !selectedActionsExpanded },
                                                 modifier = Modifier.semantics {
                                                     contentDescription = actionsDescription
                                                 },
                                             ) { Text("⋮", color = V21Glass.text) }
-                                        }
-                                        DropdownMenu(
-                                            expanded = selectedActionsExpanded,
-                                            onDismissRequest = { selectedActionsExpanded = false },
-                                        ) {
-                                            if (!profile.isFactory) {
-                                                DropdownMenuItem(
-                                                    text = { Text(stringResource(R.string.profile_edit)) },
-                                                    onClick = { selectedActionsExpanded = false; onEditProfile(profile) },
-                                                )
-                                            }
-                                            DropdownMenuItem(
-                                                text = { Text(stringResource(R.string.profile_duplicate)) },
-                                                onClick = { selectedActionsExpanded = false; onDuplicateProfile(profile) },
-                                            )
                                         }
                                     }
                                 }
@@ -1500,6 +1543,25 @@ internal fun ProfileLibraryScreen(
 }
 
 private const val COMPACT_PROFILE_CAROUSEL_ITEM_INDEX = 5
+
+@Composable
+private fun GlassMenuAction(label: String, symbol: String, onClick: () -> Unit) {
+    val appearance = LocalGlassAppearance.current
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(11.dp),
+        color = appearance.surface,
+        contentColor = appearance.text,
+        border = androidx.compose.foundation.BorderStroke(1.dp, appearance.selectedBorder),
+    ) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(symbol, color = appearance.accent, style = MaterialTheme.typography.titleMedium)
+            Text(label, color = appearance.text, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
 
 @Composable
 private fun ProfileCard(
@@ -1912,6 +1974,7 @@ private fun ProfileDetailScreen(
 internal fun ProfileComparisonScreen(
     profiles: List<PhotoProfile>,
     allProfiles: List<PhotoProfile>,
+    catalogUiState: CatalogUiState,
     onReplaceProfile: (slot: Int, profileId: String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -1961,6 +2024,7 @@ internal fun ProfileComparisonScreen(
                 profiles.take(2).forEachIndexed { index, profile ->
                     ComparisonProfileColumn(
                         profile = profile,
+                        catalogUiState = catalogUiState,
                         pickerGroups = pickerGroups,
                         excludedId = profiles.getOrNull(1 - index)?.id,
                         guide = guides[ManualGuideV2Store.sourceProfileId(profile) ?: profile.id],
@@ -1976,19 +2040,22 @@ internal fun ProfileComparisonScreen(
 @Composable
 private fun ComparisonProfileColumn(
     profile: PhotoProfile,
+    catalogUiState: CatalogUiState,
     pickerGroups: List<ComparisonCategoryGroup>,
     excludedId: String?,
     guide: ManualGuideV2?,
     onReplaceProfile: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val variant = profile.selectedVariant(catalogUiState.variantId(profile.id))
+    val displayedProfile = variant?.let { profile.copy(parameters = it.parameters) } ?: profile
     val guideSections = listOf(
         R.string.manual_guide_primary to guide?.primary.orEmpty(),
         R.string.manual_guide_advanced to guide?.advanced.orEmpty(),
         R.string.manual_guide_manufacturer to guide?.manufacturerOptions.orEmpty(),
     )
-    val guideKeys = guideSections.flatMap { (_, rows) -> rows.map { it.key } }.toSet()
-    val otherParameters = profile.parameters.filterNot { it.key in guideKeys }
+    val guideKeys = guideSections.flatMap { (_, rows) -> rows.flatMap { it.profileParameterKeys() + listOfNotNull(it.parameterReference) } }.toSet()
+    val otherParameters = displayedProfile.parameters.filterNot { it.key in guideKeys }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ComparisonProfilePicker(
             profile = profile,
@@ -2007,6 +2074,11 @@ private fun ComparisonProfileColumn(
                 profile.description.takeIf(String::isNotBlank)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
         }
+        if (profile.variants.any { it.solarFilterRequired } && !catalogUiState.solarFilterConfirmed(profile.id)) {
+            Text("Confirma el filtro solar certificado en el perfil antes de consultar sus valores.")
+            return@Column
+        }
+        variant?.let { Text(it.name, style = MaterialTheme.typography.labelLarge) }
         guide?.objective?.takeIf(String::isNotBlank)?.let {
             GlassCard(Modifier.fillMaxWidth()) {
                 Text(it, Modifier.padding(9.dp), style = MaterialTheme.typography.bodySmall)
@@ -2015,12 +2087,14 @@ private fun ComparisonProfileColumn(
         guideSections.forEach { (title, rows) ->
             if (rows.isNotEmpty()) {
                 Text(stringResource(title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                rows.distinctBy { it.key }.forEach { row ->
+                rows.distinctBy { it.key }.forEach { originalRow ->
+                    val row = originalRow.resolveFromProfile(displayedProfile, variant != null)
                     GlassCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(9.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(row.label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                             Text(row.recommendation.ifBlank { stringResource(R.string.profile_compare_not_applicable) }, style = MaterialTheme.typography.bodySmall)
-                            row.condition.takeIf(String::isNotBlank)?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            (if (variant != null && variant.id != profile.variants.firstOrNull()?.id) variant.condition else row.condition)
+                                .takeIf(String::isNotBlank)?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                             row.fallback.takeIf(String::isNotBlank)?.let { Text("${stringResource(R.string.manual_guide_alternative)} $it", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         }
                     }
@@ -2203,6 +2277,20 @@ internal fun ProfileEditorScreen(
     var accessoryMenuExpanded by remember { mutableStateOf(false) }
     val deleteActionLabel = stringResource(R.string.profile_delete)
     val parameterDrafts = remember(profile.id) { mutableStateListOf<ParameterDraft>().apply { addAll(profile.parameters.map(::draftFrom)) } }
+    val variantDrafts = remember(profile.id) {
+        mutableStateListOf<VariantDraft>().apply {
+            addAll(profile.variants.map { VariantDraft(it.id, it.name, it.condition, it.caution, it.parameters.map(::draftFrom), it) })
+        }
+    }
+    var editingVariant by remember(profile.id) { mutableStateOf<String?>(null) }
+    editingVariant?.let { id ->
+        VariantEditorDialog(id, variantDrafts, onUpdated = { updated ->
+            if (variantDrafts.firstOrNull()?.id == updated.id) {
+                parameterDrafts.clear()
+                parameterDrafts.addAll(updated.parameters)
+            }
+        }) { editingVariant = null }
+    }
     val accessoryDrafts = remember(profile.id) { mutableStateListOf<ProfileAccessory>().apply { addAll(profile.accessories) } }
     val scope = rememberCoroutineScope()
     val editorListState = rememberLazyListState()
@@ -2426,6 +2514,31 @@ internal fun ProfileEditorScreen(
             Text(stringResource(R.string.profile_parameters), style = MaterialTheme.typography.titleLarge)
             Text(stringResource(R.string.editor_parameter_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        item {
+            Text("Configuraciones alternativas", style = MaterialTheme.typography.titleMedium)
+            variantDrafts.forEach { variant ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(variant.name, Modifier.weight(1f))
+                    TextButton(onClick = { editingVariant = variant.id }) { Text("Editar") }
+                    TextButton(onClick = {
+                        if (variantDrafts.size < 32) variantDrafts += variant.copy(id = UUID.randomUUID().toString(), name = variant.name + " (copia)")
+                    }) { Text("Duplicar") }
+                    TextButton(enabled = variantDrafts.size > 1, onClick = {
+                        val wasFirst = variantDrafts.firstOrNull()?.id == variant.id
+                        variantDrafts.remove(variant)
+                        if (wasFirst) variantDrafts.firstOrNull()?.let {
+                            parameterDrafts.clear()
+                            parameterDrafts.addAll(it.parameters)
+                        }
+                    }) { Text("Eliminar") }
+                }
+            }
+            TextButton(enabled = variantDrafts.size < 32, onClick = {
+                val id = UUID.randomUUID().toString()
+                variantDrafts += VariantDraft(id, "Alternativa", "", "", parameterDrafts.toList())
+                editingVariant = id
+            }) { Text("Añadir alternativa") }
+        }
         val groups = parameterDrafts.groupBy { parameterGroup(it.key) }
         groups.forEach { (group, drafts) ->
             item(key = "group-$group") { Text(stringResource(group), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary) }
@@ -2485,6 +2598,16 @@ internal fun ProfileEditorScreen(
                                     .filter(String::isNotBlank).distinct(),
                                 accessories = accessoryDrafts.toList(),
                                 parameters = parameterDrafts.map(ParameterDraft::toDomain),
+                                defaultVariantId = profile.defaultVariantId?.takeIf { id -> variantDrafts.any { it.id == id } }
+                                    ?: variantDrafts.firstOrNull()?.id,
+                                variants = variantDrafts.mapIndexed { index, variant ->
+                                    val values = (if (index == 0) parameterDrafts else variant.parameters).map(ParameterDraft::toDomain)
+                                    val original = variant.original ?: CaptureVariant(variant.id, variant.name, variant.condition, values)
+                                    original.withEditedParameters(values).copy(
+                                        id = variant.id, name = variant.name, condition = variant.condition,
+                                        caution = if (original.parameters == values) variant.caution else original.withEditedParameters(values).caution,
+                                    )
+                                },
                                 updatedAtEpochMillis = now,
                             ), now)
                         }.getOrNull()
@@ -2610,6 +2733,40 @@ private fun ParameterEditorRow(draft: ParameterDraft, onChange: (ParameterDraft)
 }
 
 @Composable
+private fun VariantEditorDialog(id: String, variantDrafts: androidx.compose.runtime.snapshots.SnapshotStateList<VariantDraft>, onUpdated: (VariantDraft) -> Unit, onClose: () -> Unit) {
+        val original = variantDrafts.firstOrNull { it.id == id }
+        if (original != null) {
+            var draft by remember(id) { mutableStateOf(original) }
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = onClose,
+                title = { Text("Editar alternativa") },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(draft.name, { draft = draft.copy(name = it) }, label = { Text("Nombre") })
+                        OutlinedTextField(draft.condition, { draft = draft.copy(condition = it) }, label = { Text("Condición") })
+                        OutlinedTextField(draft.caution, { draft = draft.copy(caution = it) }, label = { Text("Advertencia") })
+                        draft.parameters.forEachIndexed { index, parameter ->
+                            ParameterEditorRow(parameter, { replacement ->
+                                draft = draft.copy(parameters = draft.parameters.toMutableList().apply { this[index] = replacement })
+                            }, { draft = draft.copy(parameters = draft.parameters.filterIndexed { i, _ -> i != index }) })
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(enabled = draft.name.isNotBlank() && runCatching { draft.parameters.map(ParameterDraft::toDomain) }.isSuccess,
+                        onClick = {
+                            val index = variantDrafts.indexOfFirst { it.id == id }
+                            if (index >= 0) variantDrafts[index] = draft
+                            onUpdated(draft)
+                            onClose()
+                        }) { Text("Aceptar") }
+                },
+                dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.action_cancel)) } },
+            )
+        }
+}
+
+@Composable
 private fun CategoryPicker(value: String, onSelect: (String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     BoxMenu(
@@ -2707,7 +2864,6 @@ private fun SettingsScreen(
     onResetFloatingPosition: () -> Unit,
     onThemeModeChange: (AppThemeMode) -> Unit,
     onReduceMotionChange: (Boolean) -> Unit,
-    onQualityPreferenceChange: (UserQualityPreference) -> Unit,
     onMainTextScaleChange: (Float) -> Unit,
     onOpenAccessibilitySettings: () -> Unit,
     onToggleManualMode: () -> Unit,
@@ -2783,15 +2939,17 @@ private fun SettingsScreen(
                                         AppThemeMode.SYSTEM -> R.string.appearance_system
                                         AppThemeMode.DARK -> R.string.appearance_dark
                                         AppThemeMode.LIGHT -> R.string.appearance_light
+                                        else -> appearanceLabel(mode = themeMode)
                                     }))
                                 }
                                 DropdownMenu(expanded = themeMenuExpanded, onDismissRequest = { themeMenuExpanded = false }) {
-                                    AppThemeMode.entries.forEach { mode ->
+                                    (listOf(AppThemeMode.DARK) + AppThemeMode.entries.filter { it !in setOf(AppThemeMode.SYSTEM, AppThemeMode.DARK, AppThemeMode.LIGHT) }).forEach { mode ->
                                         DropdownMenuItem(
                                             text = { Text(stringResource(when (mode) {
                                                 AppThemeMode.SYSTEM -> R.string.appearance_system
                                                 AppThemeMode.DARK -> R.string.appearance_dark
                                                 AppThemeMode.LIGHT -> R.string.appearance_light
+                                                else -> appearanceLabel(mode)
                                             })) },
                                             onClick = { themeMenuExpanded = false; onThemeModeChange(mode) },
                                         )
@@ -2809,26 +2967,6 @@ private fun SettingsScreen(
                                     Text(stringResource(R.string.reduce_motion_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Switch(checked = reduceMotion, onCheckedChange = onReduceMotionChange)
-                            }
-                            Text(stringResource(R.string.quality_preference_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                            Text(stringResource(R.string.quality_preference_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            val selectedQualityLabel = stringResource(qualityPreferenceLabel(qualityPreference))
-                            Box {
-                                OutlinedButton(
-                                    onClick = { qualityMenuExpanded = true },
-                                    modifier = Modifier.fillMaxWidth().semantics {
-                                        contentDescription = selectedQualityLabel
-                                        role = Role.Button
-                                    },
-                                ) { Text(selectedQualityLabel) }
-                                DropdownMenu(expanded = qualityMenuExpanded, onDismissRequest = { qualityMenuExpanded = false }) {
-                                    UserQualityPreference.entries.forEach { preference ->
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(qualityPreferenceLabel(preference))) },
-                                            onClick = { qualityMenuExpanded = false; onQualityPreferenceChange(preference) },
-                                        )
-                                    }
-                                }
                             }
                         }
                     }
@@ -2999,7 +3137,7 @@ private fun captureTypeLabel(type: ProfileCaptureType): Int = when (type) {
     ProfileCaptureType.TIME_LAPSE -> R.string.catalog_time_lapse
 }
 
-private fun tagLabel(tag: String): Int? = when (tag) {
+internal fun tagLabel(tag: String): Int? = when (tag) {
     "astro" -> R.string.tag_astro
     "nature" -> R.string.tag_nature
     "city" -> R.string.tag_city
@@ -3169,11 +3307,18 @@ internal fun parameterLabel(key: String): Int = when (key) {
     else -> R.string.parameter_other
 }
 
-private fun qualityPreferenceLabel(preference: UserQualityPreference): Int = when (preference) {
-    UserQualityPreference.AUTOMATIC -> R.string.quality_preference_automatic
-    UserQualityPreference.MAXIMUM_QUALITY -> R.string.quality_preference_maximum
-    UserQualityPreference.BALANCED -> R.string.quality_preference_balanced
-    UserQualityPreference.LIGHTWEIGHT -> R.string.quality_preference_lightweight
+private fun appearanceLabel(mode: AppThemeMode): Int = when (mode) {
+    AppThemeMode.SYSTEM -> R.string.appearance_system
+    AppThemeMode.LIGHT -> R.string.appearance_light
+    AppThemeMode.DARK -> R.string.appearance_dark
+        AppThemeMode.OBSIDIANA -> R.string.theme_obsidiana
+    AppThemeMode.COSMOS -> R.string.theme_cosmos
+    AppThemeMode.NATURALEZA -> R.string.theme_naturaleza
+    AppThemeMode.GOLDEN -> R.string.theme_golden
+    AppThemeMode.NEON -> R.string.theme_neon
+    AppThemeMode.CINEMA -> R.string.theme_cinema
+    AppThemeMode.MONO -> R.string.theme_mono
+    AppThemeMode.ADVENTURE -> R.string.theme_adventure
 }
 
 private fun qualityPriorityLabel(priority: ProfileQualityPriority): Int = when (priority) {
@@ -3242,7 +3387,7 @@ private fun stateLabel(state: ParameterState): Int = when (state) {
 internal fun parameterDisplay(parameter: ProfileParameter): String {
     val value = when (val stored = parameter.value) {
         is ParameterValue.Numeric -> {
-            val formatted = if (stored.unit == ProfileParameterUnits.SECONDS && stored.value in 0.0..<1.0) {
+            val formatted = if (stored.unit == ProfileParameterUnits.SECONDS && stored.value > 0.0 && stored.value < 1.0) {
                 val denominator = (1.0 / stored.value).roundToInt()
                 if (denominator > 0) "1/$denominator" else formatNumeric(stored.value)
             } else formatNumeric(stored.value)
@@ -3265,6 +3410,16 @@ internal fun parameterDisplay(parameter: ProfileParameter): String {
 
 @Composable
 private fun choiceDisplay(key: String, code: String): String {
+    val readable = when (key to code) {
+        ProfileParameterKeys.LENS to "wide" -> if (androidx.compose.ui.platform.LocalLocale.current.language == "es") "Gran angular" else "Wide"
+        ProfileParameterKeys.LENS to "front_available" -> if (androidx.compose.ui.platform.LocalLocale.current.language == "es") "Frontal disponible" else "Front if available"
+        ProfileParameterKeys.VIDEO_RESOLUTION to "native" -> if (androidx.compose.ui.platform.LocalLocale.current.language == "es") "Nativa" else "Native"
+        ProfileParameterKeys.VIDEO_FORMAT to "jpeg" -> "JPEG"
+        ProfileParameterKeys.CODEC to "h264" -> "H.264"
+        ProfileParameterKeys.HDR to "sdr" -> "SDR"
+        else -> null
+    }
+    if (readable != null) return readable
     val label = when (key) {
         ProfileParameterKeys.WHITE_BALANCE -> when (code) {
             "daylight" -> R.string.value_daylight
